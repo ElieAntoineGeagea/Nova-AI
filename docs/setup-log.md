@@ -74,3 +74,23 @@ The current goal is to prepare:
 - Development environment
 
 before beginning Nova V1.
+
+### Microsoft University Integration
+
+Microsoft university account integration is currently postponed.
+
+Reason:
+
+- The university Microsoft account requires administrator permission before third-party connections can be authorized.
+
+Affected integrations may include:
+
+- Microsoft Teams
+- Outlook Email
+- Outlook Calendar
+- SharePoint
+- Microsoft Graph
+
+Nova AI development will continue without these integrations.
+
+Microsoft university integration should only be resumed when explicitly requested by the user.
