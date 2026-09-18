@@ -141,3 +141,25 @@ Each course now contains:
 The structure is documented in `docs/data-organization.md`.
 
 Private academic files remain excluded from Git.
+
+### Document Metadata System
+
+Created the initial Nova AI document metadata system.
+
+Added:
+
+- `config/document-types.yaml`
+- `config/document-metadata-template.yaml`
+- `docs/metadata-schema.md`
+
+Nova documents will eventually combine semantic retrieval with structured metadata such as:
+
+- course
+- document type
+- source
+- priority
+- professor
+- dates
+- topic
+- language
+- version

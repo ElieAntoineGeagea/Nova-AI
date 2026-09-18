@@ -1,0 +1,61 @@
+document_types:
+
+  - id: "lecture"
+    name: "Lecture"
+    description: "Official lecture material such as slides, PDFs, or course notes."
+    source_priority: 1
+
+  - id: "assignment"
+    name: "Assignment"
+    description: "Homework instructions, assignment briefs, and related material."
+    source_priority: 1
+
+  - id: "lab"
+    name: "Lab"
+    description: "Laboratory exercises, practical sessions, and guided work."
+    source_priority: 1
+
+  - id: "project"
+    name: "Project"
+    description: "Project instructions, rubrics, requirements, and supporting documents."
+    source_priority: 1
+
+  - id: "past_exam"
+    name: "Past Exam"
+    description: "Previous exams, quizzes, QCMs, and corrections."
+    source_priority: 2
+
+  - id: "professor_material"
+    name: "Professor Material"
+    description: "Supplementary material directly provided by the professor."
+    source_priority: 1
+
+  - id: "professor_message"
+    name: "Professor Message"
+    description: "Official professor communication such as email or Teams messages."
+    source_priority: 1
+
+  - id: "syllabus"
+    name: "Syllabus"
+    description: "Official course syllabus or course outline."
+    source_priority: 1
+
+  - id: "rubric"
+    name: "Rubric"
+    description: "Official grading criteria or evaluation rubric."
+    source_priority: 1
+
+  - id: "personal_note"
+    name: "Personal Note"
+    description: "User-created notes, summaries, or revision material."
+    source_priority: 3
+
+  - id: "university_document"
+    name: "University Document"
+    description: "Official university-level material such as regulations or academic calendars."
+    source_priority: 1
+
+  - id: "external_reference"
+    name: "External Reference"
+    description: "Trusted external academic or technical material."
+    source_priority: 4

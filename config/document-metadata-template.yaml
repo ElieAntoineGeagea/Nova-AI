@@ -1,0 +1,47 @@
+document_id: ""
+
+course_id: ""
+
+document_type: ""
+
+title: ""
+
+source: ""
+
+source_priority: null
+
+semester: ""
+
+academic_year: "2026-2027"
+
+professor: ""
+
+date_created: null
+
+date_received: null
+
+original_filename: ""
+
+language: ""
+
+is_official: false
+
+is_current: true
+
+lecture_number: null
+
+week_number: null
+
+assignment_number: null
+
+deadline: null
+
+exam_date: null
+
+topic: ""
+
+tags: []
+
+version: ""
+
+supersedes_document_id: null
