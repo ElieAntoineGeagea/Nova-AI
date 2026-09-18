@@ -123,3 +123,21 @@ Permanent internal course IDs were created in `config/courses.yaml`.
 Private course folders were also created under `data/raw/courses/`.
 
 The private course folders are excluded from Git tracking.
+
+### Private Course Data Structure
+
+Created the standardized local course structure for all active courses.
+
+Each course now contains:
+
+- lectures
+- assignments
+- labs
+- projects
+- past-exams
+- professor-material
+- personal-notes
+
+The structure is documented in `docs/data-organization.md`.
+
+Private academic files remain excluded from Git.
