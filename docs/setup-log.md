@@ -1,0 +1,76 @@
+# Nova AI Setup Log
+
+This file records the major setup steps completed while building Nova AI.
+
+---
+
+## 2026-09-18
+
+### Repository Setup
+
+- Created the Nova AI project.
+- Created the local project directory.
+- Created a private Git repository.
+- Published the repository to GitHub.
+- Selected the Python `.gitignore` template.
+
+### Initial Project Structure
+
+Created:
+
+- `README.md`
+- `CHANGELOG.md`
+- `.env.example`
+- `docs/`
+- `src/`
+- `tests/`
+- `config/`
+- `data/`
+
+Temporary `.gitkeep` files were added to empty folders so Git could track them.
+
+### Security
+
+Established the rule that credentials and secrets must never be committed to GitHub.
+
+Examples of protected information include:
+
+- API keys
+- Database passwords
+- Microsoft client secrets
+- Moodle tokens
+- Access tokens
+- `.env` files
+
+An `.env.example` file was created only to document the environment variables Nova may require.
+
+### Documentation
+
+Created:
+
+- `docs/architecture.md`
+- `docs/source-policy.md`
+
+The architecture document defines Nova's planned system structure.
+
+The source policy defines which information sources Nova should prioritize for university-related tasks.
+
+---
+
+## Current Stage
+
+Nova AI is currently in:
+
+**Project Foundation / Pre-V1 Setup**
+
+No application code has been written yet.
+
+The current goal is to prepare:
+
+- Repository structure
+- Documentation
+- Connected services
+- Trusted university sources
+- Development environment
+
+before beginning Nova V1.
