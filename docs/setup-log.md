@@ -163,3 +163,35 @@ Nova documents will eventually combine semantic retrieval with structured metada
 - topic
 - language
 - version
+
+### ChatGPT Project and GitHub Verification
+
+The Nova AI ChatGPT Project was configured with the project instructions stored in:
+
+`docs/chatgpt-project-instructions.md`
+
+The project instructions were successfully tested.
+
+Nova correctly identified:
+
+- the project purpose
+- all active courses
+- the university source priority
+- the current development phase
+- the Microsoft university integration hold
+- the rules for handling official course material
+
+The GitHub connector was also tested from inside the Nova AI ChatGPT Project.
+
+Nova successfully accessed the private repository:
+
+`ElieAntoineGeagea/Nova-AI`
+
+and retrieved live information from:
+
+- `docs/`
+- `config/courses.yaml`
+- `config/document-types.yaml`
+- `docs/architecture.md`
+
+This confirms that the Nova AI ChatGPT Project can access and understand the live GitHub repository.
