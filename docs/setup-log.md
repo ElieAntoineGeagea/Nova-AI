@@ -101,3 +101,25 @@ Microsoft university integration should only be resumed when explicitly requeste
 - GitHub integration is operational.
 - Microsoft university integrations are postponed pending administrator approval.
 - Moodle integration remains planned for a later phase.
+
+### Course Registry
+
+Configured the initial active course registry for the 2026-2027 academic year.
+
+Current courses:
+
+- Data Structure and Algorithms
+- Web Programming
+- Analyse de projet
+- NoSQL
+- Architecture des ordinateurs
+- AI
+- Innovation Thinking
+- Ethique et entreprise
+- Natural Language Processing
+
+Permanent internal course IDs were created in `config/courses.yaml`.
+
+Private course folders were also created under `data/raw/courses/`.
+
+The private course folders are excluded from Git tracking.

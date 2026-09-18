@@ -1,0 +1,50 @@
+semester:
+  name: "Current Semester"
+  academic_year: "2026-2027"
+
+courses:
+
+  - id: "data-structures-and-algorithms"
+    name: "Data Structure and Algorithms"
+    short_name: "DSA"
+    active: true
+
+  - id: "web-programming"
+    name: "Web Programming"
+    short_name: "Web"
+    active: true
+
+  - id: "analyse-de-projet"
+    name: "Analyse de projet"
+    short_name: "ADP"
+    active: true
+
+  - id: "nosql"
+    name: "NoSQL"
+    short_name: "NoSQL"
+    active: true
+
+  - id: "architecture-des-ordinateurs"
+    name: "Architecture des ordinateurs"
+    short_name: "Architecture"
+    active: true
+
+  - id: "ai"
+    name: "AI"
+    short_name: "AI"
+    active: true
+
+  - id: "innovation-thinking"
+    name: "Innovation Thinking"
+    short_name: "Innovation"
+    active: true
+
+  - id: "ethique-et-entreprise"
+    name: "Ethique et entreprise"
+    short_name: "Ethique"
+    active: true
+
+  - id: "nlp"
+    name: "Natural Language Processing"
+    short_name: "NLP"
+    active: true
