@@ -94,3 +94,10 @@ Affected integrations may include:
 Nova AI development will continue without these integrations.
 
 Microsoft university integration should only be resumed when explicitly requested by the user.
+### Source Preparation
+
+- Added security rules preventing private university data from being committed to Git.
+- Created the Nova AI source inventory.
+- GitHub integration is operational.
+- Microsoft university integrations are postponed pending administrator approval.
+- Moodle integration remains planned for a later phase.
