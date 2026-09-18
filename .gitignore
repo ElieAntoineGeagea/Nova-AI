@@ -179,3 +179,35 @@ cython_debug/
 #  refer to https://docs.cursor.com/context/ignore-files
 .cursorignore
 .cursorindexingignore
+# ==============================
+# Nova AI - Private Data
+# ==============================
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# University/private data
+data/raw/
+data/processed/
+data/private/
+data/uploads/
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Credentials and tokens
+credentials.json
+token.json
+secrets.json
+*.pem
+*.key
+
+# IDE / local system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
