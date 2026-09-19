@@ -195,3 +195,28 @@ and retrieved live information from:
 - `docs/architecture.md`
 
 This confirms that the Nova AI ChatGPT Project can access and understand the live GitHub repository.
+
+### Local ChatGPT Work Integration
+
+Configured ChatGPT Desktop Work to access the local Nova AI workspace.
+
+Local workspace:
+
+`C:\Users\User\Nova AI\Nova-AI`
+
+Nova successfully verified access to:
+
+- project documentation
+- configuration files
+- source folders
+- private local university data
+
+The Web Programming pilot course was successfully detected with:
+
+- 6 lecture files
+- 2 assignment files
+- 1 syllabus / professor-material file
+
+The local university files remain excluded from GitHub through `.gitignore`.
+
+ChatGPT Work can access these files locally when permission is granted, avoiding the need to manually upload every course document to the ChatGPT Project.
