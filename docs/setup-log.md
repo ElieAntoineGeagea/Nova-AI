@@ -423,3 +423,35 @@ Verified profile values:
 - Lectures: 6
 - Assignments: 2
 - Syllabus: 1
+
+### Source Selector
+
+Created:
+
+`src/nova/source_selector.py`
+
+The Source Selector can:
+
+- retrieve all sources of a specific document type
+- find assignments by assignment number
+- find lectures by lecture number
+- perform simple metadata keyword searches using:
+  - title
+  - topic
+  - original filename
+  - tags
+
+Tested successfully with Web Programming.
+
+Verified examples:
+
+- Assignment 2 -> Responsive Landing Page
+- Lecture 4 -> Layout with Flexbox
+- Search `flexbox` returned:
+  - Lecture 4
+  - Lecture 5
+  - Assignment 2
+
+This retrieval is metadata-based only.
+
+Semantic search and embeddings have not yet been added.

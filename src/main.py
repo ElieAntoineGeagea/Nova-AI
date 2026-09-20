@@ -1,15 +1,12 @@
 from nova.course_manager import CourseManager
-from nova.document_manager import DocumentManager
 from nova.metadata_manager import MetadataManager
+from nova.source_selector import SourceSelector
 
 
 def main():
     course_manager = CourseManager()
-    document_manager = DocumentManager()
     metadata_manager = MetadataManager()
-
-    print("Nova AI - Web Programming Test")
-    print("=" * 35)
+    source_selector = SourceSelector(metadata_manager)
 
     course = course_manager.find_course("Web")
 
@@ -19,37 +16,56 @@ def main():
 
     course_id = course["id"]
 
-    print(f"Course: {course['name']}")
+    print("Nova AI - Source Selector Test")
+    print("=" * 35)
+
     print()
+    print("Assignment 2")
+    print("-" * 35)
 
-    files = document_manager.get_course_files(course_id)
+    assignment = source_selector.find_assignment(
+        course_id,
+        2
+    )
 
-    print(f"Raw files found: {len(files)}")
-
-    sources = metadata_manager.get_sources(course_id)
-
-    print(f"Metadata source records: {len(sources)}")
-
-    profile = metadata_manager.load_course_profile(course_id)
-
-    if profile:
-        print()
-        print("Course Profile")
-        print("=" * 35)
-
-        print(f"Professor: {profile.get('professor')}")
-        print(f"Language: {profile.get('language')}")
-        print(f"Total pages: {profile.get('total_pages')}")
-        print(f"Source count: {profile.get('source_count')}")
-
-        scope = profile.get("current_material_scope", {})
-
-        print(f"Lectures available: {scope.get('lecture_count')}")
-        print(f"Assignments available: {scope.get('assignment_count')}")
-        print(f"Syllabi available: {scope.get('syllabus_count')}")
-
+    if assignment:
+        print(f"Title: {assignment['title']}")
+        print(f"File: {assignment['original_filename']}")
     else:
-        print("No processed course profile found")
+        print("Assignment not found")
+
+    print()
+    print("Lecture 4")
+    print("-" * 35)
+
+    lecture = source_selector.find_lecture(
+        course_id,
+        4
+    )
+
+    if lecture:
+        print(f"Title: {lecture['title']}")
+        print(f"File: {lecture['original_filename']}")
+    else:
+        print("Lecture not found")
+
+    print()
+    print("Search: flexbox")
+    print("-" * 35)
+
+    results = source_selector.search_sources(
+        course_id,
+        "flexbox"
+    )
+
+    for source in results:
+        print(
+            f"- {source['document_id']} "
+            f"-> {source['title']}"
+        )
+
+    print()
+    print(f"Total matching sources: {len(results)}")
 
 
 if __name__ == "__main__":
