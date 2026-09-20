@@ -362,3 +362,32 @@ Examples successfully tested:
 - `analyse-de-projet`
 
 `src/main.py` was updated to use the Course Manager instead of reading the YAML configuration directly.
+
+### Document Manager
+
+Created:
+
+`src/nova/document_manager.py`
+
+The Document Manager can:
+
+- load document-type configuration from `config/document-types.yaml`
+- locate a course's private local data folder
+- recursively discover files belonging to a course
+
+Tested successfully with Web Programming.
+
+Nova found all 9 current local Web Programming source files:
+
+- 6 lecture PDFs
+- 2 assignment PDFs
+- 1 syllabus
+
+The Document Manager currently performs file discovery only.
+
+It does not yet:
+- parse document contents
+- extract text
+- generate metadata
+- create embeddings
+- perform semantic retrieval
