@@ -337,3 +337,28 @@ Execution command:
 `python src/main.py`
 
 The first executable Nova test completed successfully.
+
+### Course Manager
+
+Created the first reusable Nova AI application module:
+
+`src/nova/course_manager.py`
+
+The Course Manager can:
+
+- load the course registry from `config/courses.yaml`
+- return active courses
+- find a course by:
+  - permanent course ID
+  - full course name
+  - short name
+
+Examples successfully tested:
+
+- `NLP`
+- `Web`
+- `nosql`
+- `AI`
+- `analyse-de-projet`
+
+`src/main.py` was updated to use the Course Manager instead of reading the YAML configuration directly.

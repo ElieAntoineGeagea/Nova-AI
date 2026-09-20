@@ -1,33 +1,39 @@
-from pathlib import Path
-
-import yaml
-
-
-def load_courses():
-    project_root = Path(__file__).resolve().parent.parent
-    courses_file = project_root / "config" / "courses.yaml"
-
-    with open(courses_file, "r", encoding="utf-8") as file:
-        data = yaml.safe_load(file)
-
-    return data["courses"]
+from nova.course_manager import CourseManager
 
 
 def main():
-    courses = load_courses()
+    manager = CourseManager()
 
     print("Nova AI - Active Courses")
     print("=" * 30)
 
-    active_courses = 0
+    active_courses = manager.get_active_courses()
 
-    for course in courses:
-        if course.get("active", False):
-            print(f"- {course['name']} ({course['short_name']})")
-            active_courses += 1
+    for course in active_courses:
+        print(f"- {course['name']} ({course['short_name']})")
 
     print()
-    print(f"Total active courses: {active_courses}")
+    print(f"Total active courses: {len(active_courses)}")
+
+    print()
+    print("Course Search Test")
+    print("=" * 30)
+
+    test_queries = [
+        "NLP",
+        "Web",
+        "nosql",
+        "AI",
+        "analyse-de-projet",
+    ]
+
+    for query in test_queries:
+        course = manager.find_course(query)
+
+        if course:
+            print(f"{query} -> {course['name']}")
+        else:
+            print(f"{query} -> Course not found")
 
 
 if __name__ == "__main__":
