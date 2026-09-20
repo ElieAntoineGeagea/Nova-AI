@@ -488,3 +488,34 @@ Lecture 4 - Layout with Flexbox:
 This confirms that Nova can distinguish text-based PDFs from image-based PDFs.
 
 Image-based document processing has not yet been implemented.
+
+### PDF Renderer
+
+Added image-based PDF page rendering using PyMuPDF.
+
+Created:
+
+`src/nova/pdf_renderer.py`
+
+The PDF Renderer can:
+
+- open local PDF files
+- render each page as a PNG image
+- preserve page order using numbered filenames
+- store rendered pages under `data/processed/`
+- return page count and generated image paths
+- fail safely when a file cannot be processed
+
+Tested successfully with:
+
+`04 - Layout with Flexbox.pdf`
+
+The 18-page lecture was rendered into 18 PNG images.
+
+Rendered images are stored locally under:
+
+`data/processed/web-programming/rendered/lecture-04/`
+
+Processed images remain excluded from GitHub.
+
+No OpenAI API or external vision processing has been used yet.

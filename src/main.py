@@ -1,40 +1,10 @@
 from pathlib import Path
 
-from nova.document_reader import DocumentReader
-
-
-def print_result(name, result):
-    print()
-    print(name)
-    print("=" * 40)
-
-    print(f"Success: {result['success']}")
-    print(f"Page count: {result['page_count']}")
-    print(f"Needs fallback: {result['needs_fallback']}")
-    print(f"Error: {result['error']}")
-
-    print()
-
-    if result["text"]:
-        preview = result["text"][:500]
-        print("Text preview:")
-        print(preview)
-    else:
-        print("No extractable text found.")
+from nova.pdf_renderer import PDFRenderer
 
 
 def main():
     project_root = Path(__file__).resolve().parent.parent
-
-    assignment_path = (
-        project_root
-        / "data"
-        / "raw"
-        / "courses"
-        / "web-programming"
-        / "assignments"
-        / "Assignment_2_Responsive_Landing_Page (1).pdf"
-    )
 
     lecture_path = (
         project_root
@@ -46,20 +16,43 @@ def main():
         / "04 - Layout with Flexbox.pdf"
     )
 
-    reader = DocumentReader()
-
-    assignment_result = reader.read_pdf_text(assignment_path)
-    lecture_result = reader.read_pdf_text(lecture_path)
-
-    print_result(
-        "Assignment 2",
-        assignment_result
+    output_directory = (
+        project_root
+        / "data"
+        / "processed"
+        / "web-programming"
+        / "rendered"
+        / "lecture-04"
     )
 
-    print_result(
-        "Lecture 4 - Flexbox",
-        lecture_result
+    renderer = PDFRenderer()
+
+    result = renderer.render_pdf(
+        lecture_path,
+        output_directory
     )
+
+    print("Nova AI - PDF Renderer Test")
+    print("=" * 35)
+
+    print(f"Success: {result['success']}")
+    print(f"Page count: {result['page_count']}")
+    print(f"Error: {result['error']}")
+
+    print()
+
+    if result["images"]:
+        print("First rendered pages:")
+
+        for image_path in result["images"][:5]:
+            print(f"- {image_path}")
+
+        print()
+
+        print(f"Total rendered images: {len(result['images'])}")
+
+    else:
+        print("No images were created.")
 
 
 if __name__ == "__main__":
