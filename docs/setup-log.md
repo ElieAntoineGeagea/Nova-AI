@@ -220,3 +220,42 @@ The Web Programming pilot course was successfully detected with:
 The local university files remain excluded from GitHub through `.gitignore`.
 
 ChatGPT Work can access these files locally when permission is granted, avoiding the need to manually upload every course document to the ChatGPT Project.
+
+### Web Programming Pilot Metadata
+
+Completed the first Nova AI course-ingestion metadata test using Web Programming.
+
+Nova inspected 9 local course documents totaling 115 pages:
+
+- 6 lectures
+- 2 assignments
+- 1 syllabus
+
+Generated locally under:
+
+`data/processed/web-programming/`
+
+Files created:
+
+- `source-inventory.yaml`
+- `course-profile.yaml`
+
+The metadata records:
+
+- source identity
+- course association
+- document type
+- titles and topics
+- professor information where verified
+- language
+- source priority
+- lecture / assignment numbers
+- tags
+- page counts
+- current material scope
+- planned syllabus topics not yet represented by teaching files
+- assignment-specific submission requirements
+
+No original course file was modified.
+
+Processed academic metadata remains excluded from GitHub.
