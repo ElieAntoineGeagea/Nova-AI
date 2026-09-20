@@ -1,43 +1,55 @@
 from nova.course_manager import CourseManager
 from nova.document_manager import DocumentManager
+from nova.metadata_manager import MetadataManager
 
 
 def main():
     course_manager = CourseManager()
     document_manager = DocumentManager()
+    metadata_manager = MetadataManager()
 
-    print("Nova AI - Active Courses")
-    print("=" * 30)
-
-    active_courses = course_manager.get_active_courses()
-
-    for course in active_courses:
-        print(f"- {course['name']} ({course['short_name']})")
-
-    print()
-    print(f"Total active courses: {len(active_courses)}")
-
-    print()
-    print("Web Programming Document Test")
-    print("=" * 30)
+    print("Nova AI - Web Programming Test")
+    print("=" * 35)
 
     course = course_manager.find_course("Web")
 
-    if course:
-        files = document_manager.get_course_files(course["id"])
+    if not course:
+        print("Web Programming course not found")
+        return
 
-        print(f"Course: {course['name']}")
-        print(f"Files found: {len(files)}")
+    course_id = course["id"]
 
-        for file_path in files:
-            relative_path = file_path.relative_to(
-                document_manager.get_course_path(course["id"])
-            )
+    print(f"Course: {course['name']}")
+    print()
 
-            print(f"- {relative_path}")
+    files = document_manager.get_course_files(course_id)
+
+    print(f"Raw files found: {len(files)}")
+
+    sources = metadata_manager.get_sources(course_id)
+
+    print(f"Metadata source records: {len(sources)}")
+
+    profile = metadata_manager.load_course_profile(course_id)
+
+    if profile:
+        print()
+        print("Course Profile")
+        print("=" * 35)
+
+        print(f"Professor: {profile.get('professor')}")
+        print(f"Language: {profile.get('language')}")
+        print(f"Total pages: {profile.get('total_pages')}")
+        print(f"Source count: {profile.get('source_count')}")
+
+        scope = profile.get("current_material_scope", {})
+
+        print(f"Lectures available: {scope.get('lecture_count')}")
+        print(f"Assignments available: {scope.get('assignment_count')}")
+        print(f"Syllabi available: {scope.get('syllabus_count')}")
 
     else:
-        print("Web Programming course not found")
+        print("No processed course profile found")
 
 
 if __name__ == "__main__":

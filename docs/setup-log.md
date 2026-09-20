@@ -391,3 +391,35 @@ It does not yet:
 - generate metadata
 - create embeddings
 - perform semantic retrieval
+
+### Metadata Manager
+
+Created:
+
+`src/nova/metadata_manager.py`
+
+The Metadata Manager can:
+
+- locate processed course metadata
+- load `source-inventory.yaml`
+- load `course-profile.yaml`
+- return structured source records for a course
+- safely return empty results when processed metadata is unavailable
+
+Tested successfully with Web Programming.
+
+Nova successfully connected:
+
+- 9 raw local source files
+- 9 metadata source records
+- the Web Programming course profile
+
+Verified profile values:
+
+- Professor: Vasken Sarkis
+- Language: English
+- Total pages: 115
+- Source count: 9
+- Lectures: 6
+- Assignments: 2
+- Syllabus: 1
