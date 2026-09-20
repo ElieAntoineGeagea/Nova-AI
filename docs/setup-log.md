@@ -316,4 +316,4 @@ Initial Python dependencies:
 
 The virtual environment is excluded from GitHub.
 
-Python 3.13.7 successfully installed the initial Nova V1 dependencies without requiring a Python version change.
+Python 3.13.7 successfully installed the initial Nova V1 dependencies without requiring a Python version change.  
