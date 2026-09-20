@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+streamlit
+openai
+langgraph
+pydantic
+python-dotenv
+PyYAML

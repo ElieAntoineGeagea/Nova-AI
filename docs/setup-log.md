@@ -288,3 +288,32 @@ One answer-generation issue was identified:
 This reinforces the planned need for output verification in later Nova versions.
 
 The local source-retrieval pilot is considered successful.
+
+### Python Development Environment
+
+Configured the initial Nova AI Python development environment.
+
+Environment:
+
+- Python 3.13.7
+- Local virtual environment: `.venv`
+- pip upgraded successfully
+
+Created:
+
+- `requirements.txt`
+
+Initial Python dependencies:
+
+- FastAPI
+- Uvicorn
+- Streamlit
+- OpenAI
+- LangGraph
+- Pydantic
+- python-dotenv
+- PyYAML
+
+The virtual environment is excluded from GitHub.
+
+Python 3.13.7 successfully installed the initial Nova V1 dependencies without requiring a Python version change.
