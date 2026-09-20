@@ -455,3 +455,36 @@ Verified examples:
 This retrieval is metadata-based only.
 
 Semantic search and embeddings have not yet been added.
+
+### Document Reader
+
+Added PDF reading support using `pypdf`.
+
+Created:
+
+`src/nova/document_reader.py`
+
+The Document Reader can:
+
+- open PDF files
+- count pages
+- extract text when a PDF contains a text layer
+- detect PDFs that require a fallback reading method
+- return errors safely without crashing Nova
+
+Tested with two Web Programming documents.
+
+Assignment 2:
+- 2 pages
+- text extraction successful
+- fallback not required
+
+Lecture 4 - Layout with Flexbox:
+- 18 pages
+- PDF opened successfully
+- no extractable text layer found
+- fallback required
+
+This confirms that Nova can distinguish text-based PDFs from image-based PDFs.
+
+Image-based document processing has not yet been implemented.

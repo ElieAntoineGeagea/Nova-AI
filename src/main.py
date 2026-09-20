@@ -1,71 +1,65 @@
-from nova.course_manager import CourseManager
-from nova.metadata_manager import MetadataManager
-from nova.source_selector import SourceSelector
+from pathlib import Path
+
+from nova.document_reader import DocumentReader
+
+
+def print_result(name, result):
+    print()
+    print(name)
+    print("=" * 40)
+
+    print(f"Success: {result['success']}")
+    print(f"Page count: {result['page_count']}")
+    print(f"Needs fallback: {result['needs_fallback']}")
+    print(f"Error: {result['error']}")
+
+    print()
+
+    if result["text"]:
+        preview = result["text"][:500]
+        print("Text preview:")
+        print(preview)
+    else:
+        print("No extractable text found.")
 
 
 def main():
-    course_manager = CourseManager()
-    metadata_manager = MetadataManager()
-    source_selector = SourceSelector(metadata_manager)
+    project_root = Path(__file__).resolve().parent.parent
 
-    course = course_manager.find_course("Web")
-
-    if not course:
-        print("Web Programming course not found")
-        return
-
-    course_id = course["id"]
-
-    print("Nova AI - Source Selector Test")
-    print("=" * 35)
-
-    print()
-    print("Assignment 2")
-    print("-" * 35)
-
-    assignment = source_selector.find_assignment(
-        course_id,
-        2
+    assignment_path = (
+        project_root
+        / "data"
+        / "raw"
+        / "courses"
+        / "web-programming"
+        / "assignments"
+        / "Assignment_2_Responsive_Landing_Page (1).pdf"
     )
 
-    if assignment:
-        print(f"Title: {assignment['title']}")
-        print(f"File: {assignment['original_filename']}")
-    else:
-        print("Assignment not found")
-
-    print()
-    print("Lecture 4")
-    print("-" * 35)
-
-    lecture = source_selector.find_lecture(
-        course_id,
-        4
+    lecture_path = (
+        project_root
+        / "data"
+        / "raw"
+        / "courses"
+        / "web-programming"
+        / "lectures"
+        / "04 - Layout with Flexbox.pdf"
     )
 
-    if lecture:
-        print(f"Title: {lecture['title']}")
-        print(f"File: {lecture['original_filename']}")
-    else:
-        print("Lecture not found")
+    reader = DocumentReader()
 
-    print()
-    print("Search: flexbox")
-    print("-" * 35)
+    assignment_result = reader.read_pdf_text(assignment_path)
+    lecture_result = reader.read_pdf_text(lecture_path)
 
-    results = source_selector.search_sources(
-        course_id,
-        "flexbox"
+    print_result(
+        "Assignment 2",
+        assignment_result
     )
 
-    for source in results:
-        print(
-            f"- {source['document_id']} "
-            f"-> {source['title']}"
-        )
-
-    print()
-    print(f"Total matching sources: {len(results)}")
+    print_result(
+        "Lecture 4 - Flexbox",
+        lecture_result
+    )
 
 
 if __name__ == "__main__":
