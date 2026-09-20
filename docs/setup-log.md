@@ -259,3 +259,32 @@ The metadata records:
 No original course file was modified.
 
 Processed academic metadata remains excluded from GitHub.
+
+### Web Programming Course-Aware Retrieval Test
+
+Completed the first source-grounded retrieval test using the local Web Programming course collection.
+
+Nova successfully retrieved appropriate sources for:
+
+- CSS selector combinators
+- Assignment 2 submission requirements
+- Flexbox vs CSS Grid
+- current lecture coverage vs syllabus-planned JavaScript topics
+- Assignment 1 vs Assignment 2 submission requirements
+
+The test confirmed that Nova can:
+
+- identify relevant course documents
+- distinguish syllabus plans from currently available teaching material
+- preserve assignment-specific instructions
+- identify direct evidence versus inference
+- avoid filling unsupported information with general knowledge
+- cite the relevant local source files
+
+One answer-generation issue was identified:
+
+- the CSS combinator answer unnecessarily introduced a `-` symbol even though the requested combinators were space, `>`, `+`, and `~`
+
+This reinforces the planned need for output verification in later Nova versions.
+
+The local source-retrieval pilot is considered successful.
