@@ -317,3 +317,23 @@ Initial Python dependencies:
 The virtual environment is excluded from GitHub.
 
 Python 3.13.7 successfully installed the initial Nova V1 dependencies without requiring a Python version change.  
+
+### First Executable Nova Program
+
+Created Nova AI's first Python program:
+
+`src/main.py`
+
+The program successfully:
+
+- located the project root
+- loaded `config/courses.yaml`
+- parsed the YAML configuration
+- filtered active courses
+- displayed all 9 registered university courses
+
+Execution command:
+
+`python src/main.py`
+
+The first executable Nova test completed successfully.
