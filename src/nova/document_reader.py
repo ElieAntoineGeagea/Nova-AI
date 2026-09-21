@@ -11,6 +11,7 @@ class DocumentReader:
             return {
                 "success": False,
                 "text": "",
+                "pages": [],
                 "page_count": 0,
                 "needs_fallback": False,
                 "error": "File not found",
@@ -19,21 +20,40 @@ class DocumentReader:
         try:
             reader = PdfReader(file_path)
 
-            pages_text = []
+            pages = []
+            full_text_parts = []
 
-            for page in reader.pages:
+            for page_number, page in enumerate(
+                reader.pages,
+                start=1
+            ):
                 text = page.extract_text()
 
                 if text:
-                    pages_text.append(text.strip())
+                    text = text.strip()
+                else:
+                    text = ""
 
-            full_text = "\n\n".join(pages_text).strip()
+                pages.append(
+                    {
+                        "page_number": page_number,
+                        "text": text,
+                    }
+                )
+
+                if text:
+                    full_text_parts.append(text)
+
+            full_text = "\n\n".join(
+                full_text_parts
+            ).strip()
 
             needs_fallback = len(full_text) == 0
 
             return {
                 "success": True,
                 "text": full_text,
+                "pages": pages,
                 "page_count": len(reader.pages),
                 "needs_fallback": needs_fallback,
                 "error": None,
@@ -43,6 +63,7 @@ class DocumentReader:
             return {
                 "success": False,
                 "text": "",
+                "pages": [],
                 "page_count": 0,
                 "needs_fallback": False,
                 "error": str(error),

@@ -564,3 +564,39 @@ Verified extraction:
 - Instructional visual: none
 
 The local vision pipeline is operational.
+
+### Automatic Document Processing
+
+Created:
+
+`src/nova/document_processor.py`
+
+Nova can now automatically choose how to process a PDF.
+
+Processing flow:
+
+PDF
+
+→ Try text extraction with `DocumentReader`
+
+→ If text is available:
+- preserve page numbers
+- use extracted text directly
+
+→ If no text layer is available:
+- render PDF pages with `PDFRenderer`
+- analyze rendered pages locally with `VisionProcessor`
+- use Ollama with `qwen2.5vl:3b`
+
+Tested successfully with:
+
+Assignment 2:
+- detected as text-based
+- processed using text extraction
+
+Lecture 4:
+- detected as image-based
+- processed using local vision
+- successfully extracted slide content
+
+The PDF renderer was also updated to use the current `pymupdf` import instead of the deprecated `fitz` API.

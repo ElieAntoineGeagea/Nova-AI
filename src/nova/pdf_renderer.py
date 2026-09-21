@@ -1,6 +1,6 @@
 from pathlib import Path
 
-import fitz
+import pymupdf
 
 
 class PDFRenderer:
@@ -22,10 +22,10 @@ class PDFRenderer:
                 exist_ok=True
             )
 
-            document = fitz.open(file_path)
+            document = pymupdf.open(file_path)
 
             zoom = dpi / 72
-            matrix = fitz.Matrix(zoom, zoom)
+            matrix = pymupdf.Matrix(zoom, zoom)
 
             images = []
 
