@@ -519,3 +519,48 @@ Rendered images are stored locally under:
 Processed images remain excluded from GitHub.
 
 No OpenAI API or external vision processing has been used yet.
+
+### Local Vision Processing
+
+Configured Nova AI to process image-based lecture slides locally using Ollama.
+
+Local model:
+
+`qwen2.5vl:3b`
+
+Created:
+
+`src/nova/vision_processor.py`
+
+The Vision Processor can:
+
+- send local slide images to Ollama
+- use Qwen2.5-VL 3B for visual understanding
+- extract grounded instructional content
+- return structured JSON
+- validate model output with Pydantic
+- avoid cloud API usage for slide extraction
+
+The initial strict schema-constrained generation was too slow on the current hardware.
+
+The implementation was changed to:
+
+Vision model
+→ JSON output
+→ Python JSON parsing
+→ Pydantic validation
+
+This lighter approach successfully processed:
+
+`page_003.png`
+
+from Lecture 4.
+
+Verified extraction:
+
+- Title: The Flexbox Model
+- Body text: one-dimensional layout system
+- Code: none
+- Instructional visual: none
+
+The local vision pipeline is operational.

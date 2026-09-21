@@ -1,58 +1,38 @@
 from pathlib import Path
 
-from nova.pdf_renderer import PDFRenderer
+from nova.vision_processor import VisionProcessor
 
 
 def main():
     project_root = Path(__file__).resolve().parent.parent
 
-    lecture_path = (
-        project_root
-        / "data"
-        / "raw"
-        / "courses"
-        / "web-programming"
-        / "lectures"
-        / "04 - Layout with Flexbox.pdf"
-    )
-
-    output_directory = (
+    image_path = (
         project_root
         / "data"
         / "processed"
         / "web-programming"
         / "rendered"
         / "lecture-04"
+        / "page_003.png"
     )
 
-    renderer = PDFRenderer()
+    processor = VisionProcessor()
 
-    result = renderer.render_pdf(
-        lecture_path,
-        output_directory
-    )
+    result = processor.analyze_slide(image_path)
 
-    print("Nova AI - PDF Renderer Test")
+    print("Nova AI - Vision Processor Test")
     print("=" * 35)
 
     print(f"Success: {result['success']}")
-    print(f"Page count: {result['page_count']}")
     print(f"Error: {result['error']}")
 
     print()
 
-    if result["images"]:
-        print("First rendered pages:")
-
-        for image_path in result["images"][:5]:
-            print(f"- {image_path}")
-
-        print()
-
-        print(f"Total rendered images: {len(result['images'])}")
-
+    if result["data"]:
+        print("Structured extraction:")
+        print(result["data"])
     else:
-        print("No images were created.")
+        print("No structured data returned.")
 
 
 if __name__ == "__main__":
