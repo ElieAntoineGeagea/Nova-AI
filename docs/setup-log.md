@@ -685,3 +685,37 @@ Results:
 The correct Flexbox chunk was ranked first.
 
 This confirms Nova AI's first working semantic retrieval pipeline.
+
+### Persistent Vector Storage
+
+Created:
+
+`src/nova/vector_store.py`
+
+Nova AI can now persist document chunks and embeddings locally using SQLite.
+
+The Vector Store stores:
+
+- chunk ID
+- document ID
+- page number
+- chunk index
+- chunk text
+- embedding vector
+
+Tested successfully with two Web Programming chunks.
+
+Results:
+
+- 2 chunks saved
+- 0 failures
+- 2 chunks loaded from the database
+- each embedding preserved 768 dimensions
+
+Database location:
+
+`data/processed/nova_vectors.db`
+
+The database remains local because `data/processed/` is ignored by Git.
+
+Nova AI can now preserve embeddings between program runs instead of regenerating them every time.
