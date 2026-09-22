@@ -625,3 +625,31 @@ Tested successfully with:
 - Lecture 4 page 3
 
 This completes the first document-to-chunk pipeline needed for Nova AI RAG.
+
+### Local Embedding Layer
+
+Created:
+
+`src/nova/embedding_manager.py`
+
+Configured Nova AI to generate semantic embeddings locally using Ollama and:
+
+`embeddinggemma`
+
+The Embedding Manager can:
+
+- embed individual text strings
+- embed document chunks
+- preserve chunk metadata
+- report embedding errors
+- run locally without a cloud API key
+
+Tested successfully with a Flexbox sentence.
+
+Result:
+
+- Success: true
+- Embedding dimensions: 768
+- Error: none
+
+Nova AI can now convert course content into semantic vectors for retrieval.
