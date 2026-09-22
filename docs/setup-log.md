@@ -653,3 +653,35 @@ Result:
 - Error: none
 
 Nova AI can now convert course content into semantic vectors for retrieval.
+
+### Semantic Retrieval
+
+Created:
+
+`src/nova/retrieval_manager.py`
+
+Nova AI can now perform semantic search using locally generated embeddings.
+
+The Retrieval Manager:
+
+- embeds the user's query with EmbeddingGemma
+- compares the query vector with document chunk vectors
+- calculates cosine similarity
+- ranks chunks by semantic relevance
+- returns the most relevant results
+
+Initial retrieval test:
+
+Query:
+
+`How does Flexbox arrange elements?`
+
+Results:
+
+1. Flexbox chunk — similarity 0.6546
+2. CSS Grid chunk — similarity 0.4579
+3. HTML Forms chunk — similarity 0.2847
+
+The correct Flexbox chunk was ranked first.
+
+This confirms Nova AI's first working semantic retrieval pipeline.
