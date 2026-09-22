@@ -719,3 +719,32 @@ Database location:
 The database remains local because `data/processed/` is ignored by Git.
 
 Nova AI can now preserve embeddings between program runs instead of regenerating them every time.
+
+### Persistent Semantic Retrieval
+
+Updated:
+
+`src/nova/retrieval_manager.py`
+
+Added support for semantic retrieval directly from the local SQLite vector store.
+
+Nova AI can now:
+
+- load previously stored document chunks
+- reuse previously generated embeddings
+- embed only the new user query
+- compare the query against stored vectors
+- rank stored course content by semantic similarity
+
+Test query:
+
+`How does Flexbox arrange elements?`
+
+Results:
+
+1. Flexbox chunk — similarity 0.6546
+2. CSS Grid chunk — similarity 0.4579
+
+The correct Flexbox chunk was ranked first.
+
+This confirms that Nova can perform semantic retrieval across program runs without regenerating document embeddings.

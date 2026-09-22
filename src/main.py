@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from nova.embedding_manager import EmbeddingManager
+from nova.retrieval_manager import RetrievalManager
 from nova.vector_store import VectorStore
 
 
@@ -14,63 +14,40 @@ def main():
         / "nova_vectors.db"
     )
 
-    embedding_manager = EmbeddingManager()
     vector_store = VectorStore(database_path)
+    retrieval_manager = RetrievalManager()
 
-    chunks = [
-        {
-            "chunk_id": "test-flexbox-1",
-            "document_id": "web-lecture-04",
-            "page_number": 3,
-            "chunk_index": 1,
-            "text": (
-                "Flexbox is a one-dimensional layout system "
-                "used to arrange items in a row or column."
-            ),
-        },
-        {
-            "chunk_id": "test-grid-1",
-            "document_id": "web-lecture-05",
-            "page_number": 2,
-            "chunk_index": 1,
-            "text": (
-                "CSS Grid is a two-dimensional layout system "
-                "that works with rows and columns."
-            ),
-        },
-    ]
+    query = "How does Flexbox arrange elements?"
 
-    embedded_chunks = embedding_manager.embed_chunks(
-        chunks
+    result = retrieval_manager.search_store(
+        query=query,
+        vector_store=vector_store,
+        top_k=2,
     )
 
-    save_result = vector_store.save_chunks(
-        embedded_chunks
-    )
+    print("Nova AI - Stored Retrieval Test")
+    print("=" * 40)
 
-    stored_chunks = vector_store.get_all_chunks()
-
-    print("Nova AI - Vector Store Test")
-    print("=" * 35)
-
-    print(f"Saved: {save_result['saved']}")
-    print(f"Failed: {save_result['failed']}")
-    print(
-        f"Chunks in database: "
-        f"{vector_store.count_chunks()}"
-    )
-
+    print(f"Query: {query}")
+    print(f"Success: {result['success']}")
+    print(f"Error: {result['error']}")
     print()
 
-    for chunk in stored_chunks:
-        print(f"Chunk ID: {chunk['chunk_id']}")
-        print(f"Document: {chunk['document_id']}")
-        print(f"Page: {chunk['page_number']}")
+    for position, item in enumerate(
+        result["results"],
+        start=1,
+    ):
+        print(f"Rank {position}")
+        print(f"Chunk: {item['chunk_id']}")
         print(
-            f"Embedding dimensions: "
-            f"{len(chunk['embedding'])}"
+            "Similarity:",
+            round(
+                item["similarity_score"],
+                4,
+            ),
         )
-        print("-" * 35)
+        print(f"Text: {item['text']}")
+        print("-" * 40)
 
 
 if __name__ == "__main__":

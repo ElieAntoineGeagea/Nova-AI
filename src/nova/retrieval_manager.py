@@ -97,3 +97,25 @@ class RetrievalManager:
             "results": scored_chunks[:top_k],
             "error": None,
         }
+    def search_store(
+        self,
+        query,
+        vector_store,
+        top_k=3,
+    ):
+        stored_chunks = (
+            vector_store.get_all_chunks()
+        )
+
+        if not stored_chunks:
+            return {
+                "success": False,
+                "results": [],
+                "error": "Vector store is empty",
+            }
+
+        return self.search(
+            query=query,
+            embedded_chunks=stored_chunks,
+            top_k=top_k,
+        )
