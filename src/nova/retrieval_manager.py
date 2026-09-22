@@ -102,16 +102,34 @@ class RetrievalManager:
         query,
         vector_store,
         top_k=3,
+        course_id=None,
     ):
-        stored_chunks = (
-            vector_store.get_all_chunks()
-        )
+        if course_id:
+            stored_chunks = (
+                vector_store.get_chunks_by_course(
+                    course_id
+                )
+            )
+        else:
+            stored_chunks = (
+                vector_store.get_all_chunks()
+            )
 
         if not stored_chunks:
+            if course_id:
+                error_message = (
+                    f"No chunks found for course: "
+                    f"{course_id}"
+                )
+            else:
+                error_message = (
+                    "Vector store is empty"
+                )
+
             return {
                 "success": False,
                 "results": [],
-                "error": "Vector store is empty",
+                "error": error_message,
             }
 
         return self.search(

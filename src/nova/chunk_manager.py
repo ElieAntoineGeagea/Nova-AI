@@ -12,6 +12,7 @@ class ChunkManager:
         text,
         document_id,
         page_number,
+        course_id=None,
     ):
         text = text.strip()
 
@@ -35,6 +36,7 @@ class ChunkManager:
                         f"-page-{page_number}"
                         f"-chunk-{chunk_index}"
                     ),
+                    "course_id": course_id,
                     "document_id": document_id,
                     "page_number": page_number,
                     "chunk_index": chunk_index,
@@ -54,6 +56,7 @@ class ChunkManager:
         self,
         pages,
         document_id,
+        course_id=None,
     ):
         all_chunks = []
 
@@ -65,6 +68,7 @@ class ChunkManager:
                 text=text,
                 document_id=document_id,
                 page_number=page_number,
+                course_id=course_id,
             )
 
             all_chunks.extend(page_chunks)
@@ -102,6 +106,8 @@ class ChunkManager:
         )
 
         if instructional_visual:
-            parts.append(instructional_visual)
+            parts.append(
+                instructional_visual
+            )
 
         return "\n".join(parts)

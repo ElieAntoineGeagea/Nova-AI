@@ -828,3 +828,43 @@ Nova correctly answered:
 Both requirements were correctly cited to Source 2.
 
 This confirms the first complete grounded RAG question-answering pipeline for Nova AI.
+
+### Course-Aware RAG
+
+Updated Nova AI's RAG pipeline to preserve and filter by course.
+
+Updated:
+
+- `src/nova/chunk_manager.py`
+- `src/nova/vector_store.py`
+- `src/nova/ingestion_manager.py`
+- `src/nova/retrieval_manager.py`
+
+Each chunk can now store an explicit:
+
+`course_id`
+
+Example:
+
+`web-programming`
+
+The SQLite vector store was upgraded to preserve course IDs while remaining compatible with older databases.
+
+Nova can now:
+
+- ingest documents with a course ID
+- store the course ID with every chunk
+- retrieve chunks from one specific course
+- avoid mixing unrelated courses during semantic search
+- return a clear error if a selected course has no indexed material
+
+Tested successfully with Web Programming Assignment 2.
+
+Results:
+
+- 3 chunks ingested
+- all 3 stored as `web-programming`
+- Web Programming retrieval succeeded
+- NLP retrieval correctly returned no matching chunks
+
+This establishes the first course-aware RAG pipeline for Nova AI.

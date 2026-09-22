@@ -16,6 +16,7 @@ class IngestionManager:
         file_path,
         document_id,
         rendered_output_directory,
+        course_id=None,
         max_pages=None,
     ):
         # Step 1: Read the PDF
@@ -44,6 +45,7 @@ class IngestionManager:
         chunks = self.chunk_manager.chunk_pages(
             pages=processing_result["pages"],
             document_id=document_id,
+            course_id=course_id,
         )
 
         if not chunks:

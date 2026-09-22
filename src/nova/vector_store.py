@@ -13,6 +13,7 @@ class VectorStore:
         )
 
         self._create_table()
+        self._upgrade_table()
 
     def _connect(self):
         return sqlite3.connect(
@@ -25,6 +26,7 @@ class VectorStore:
                 """
                 CREATE TABLE IF NOT EXISTS chunks (
                     chunk_id TEXT PRIMARY KEY,
+                    course_id TEXT,
                     document_id TEXT NOT NULL,
                     page_number INTEGER,
                     chunk_index INTEGER,
@@ -33,6 +35,27 @@ class VectorStore:
                 )
                 """
             )
+
+    def _upgrade_table(self):
+        with self._connect() as connection:
+            columns = connection.execute(
+                """
+                PRAGMA table_info(chunks)
+                """
+            ).fetchall()
+
+            column_names = [
+                column[1]
+                for column in columns
+            ]
+
+            if "course_id" not in column_names:
+                connection.execute(
+                    """
+                    ALTER TABLE chunks
+                    ADD COLUMN course_id TEXT
+                    """
+                )
 
     def save_chunk(self, chunk):
         embedding = chunk.get("embedding")
@@ -53,16 +76,18 @@ class VectorStore:
                     """
                     INSERT OR REPLACE INTO chunks (
                         chunk_id,
+                        course_id,
                         document_id,
                         page_number,
                         chunk_index,
                         text,
                         embedding
                     )
-                    VALUES (?, ?, ?, ?, ?, ?)
+                    VALUES (?, ?, ?, ?, ?, ?, ?)
                     """,
                     (
                         chunk["chunk_id"],
+                        chunk.get("course_id"),
                         chunk["document_id"],
                         chunk.get("page_number"),
                         chunk.get("chunk_index"),
@@ -105,6 +130,7 @@ class VectorStore:
                 """
                 SELECT
                     chunk_id,
+                    course_id,
                     document_id,
                     page_number,
                     chunk_index,
@@ -120,17 +146,61 @@ class VectorStore:
             chunks.append(
                 {
                     "chunk_id": row[0],
-                    "document_id": row[1],
-                    "page_number": row[2],
-                    "chunk_index": row[3],
-                    "text": row[4],
+                    "course_id": row[1],
+                    "document_id": row[2],
+                    "page_number": row[3],
+                    "chunk_index": row[4],
+                    "text": row[5],
                     "embedding": json.loads(
-                        row[5]
+                        row[6]
                     ),
                 }
             )
 
         return chunks
+
+
+    def get_chunks_by_course(
+        self,
+        course_id,
+    ):
+        with self._connect() as connection:
+            rows = connection.execute(
+                """
+                SELECT
+                    chunk_id,
+                    course_id,
+                    document_id,
+                    page_number,
+                    chunk_index,
+                    text,
+                    embedding
+                FROM chunks
+                WHERE course_id = ?
+                """,
+                (course_id,),
+            ).fetchall()
+
+        chunks = []
+
+        for row in rows:
+            chunks.append(
+                {
+                    "chunk_id": row[0],
+                    "course_id": row[1],
+                    "document_id": row[2],
+                    "page_number": row[3],
+                    "chunk_index": row[4],
+                    "text": row[5],
+                    "embedding": json.loads(
+                        row[6]
+                    ),
+                }
+            )
+
+        return chunks
+
+    
 
     def count_chunks(self):
         with self._connect() as connection:
