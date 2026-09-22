@@ -748,3 +748,30 @@ Results:
 The correct Flexbox chunk was ranked first.
 
 This confirms that Nova can perform semantic retrieval across program runs without regenerating document embeddings.
+
+### End-to-End Document Ingestion
+
+Created:
+
+`src/nova/ingestion_manager.py`
+
+The Ingestion Manager connects Nova AI's document pipeline into one automatic workflow:
+
+PDF
+→ Document Processor
+→ Chunk Manager
+→ Embedding Manager
+→ Vector Store
+
+Tested successfully with the real Web Programming Assignment 2 PDF.
+
+Results:
+
+- Processing method: text
+- Chunks created: 3
+- Chunks embedded: 3
+- Chunks saved: 3
+- Embedding failures: 0
+- Stored embedding dimensions: 768
+
+Nova AI can now ingest a real university PDF and persist its semantic representations locally in SQLite.
