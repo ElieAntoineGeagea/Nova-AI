@@ -1,5 +1,6 @@
 from pathlib import Path
 
+from nova.answer_generator import AnswerGenerator
 from nova.retrieval_manager import RetrievalManager
 from nova.vector_store import VectorStore
 
@@ -19,46 +20,53 @@ def main():
     )
 
     retrieval_manager = RetrievalManager()
+    answer_generator = AnswerGenerator()
 
     query = (
         "What do I need to submit "
         "for Assignment 2?"
     )
 
-    result = retrieval_manager.search_store(
+    retrieval_result = retrieval_manager.search_store(
         query=query,
         vector_store=vector_store,
         top_k=3,
     )
 
-    print("Nova AI - Real Document Retrieval")
+    if not retrieval_result["success"]:
+        print("Retrieval failed")
+        print(retrieval_result["error"])
+        return
+
+    answer_result = answer_generator.generate_answer(
+        query=query,
+        retrieved_chunks=retrieval_result["results"],
+    )
+
+    print("Nova AI - Grounded Answer Test")
     print("=" * 45)
 
-    print(f"Query: {query}")
-    print(f"Success: {result['success']}")
-    print(f"Error: {result['error']}")
+    print(f"Question: {query}")
     print()
 
-    for position, item in enumerate(
-        result["results"],
-        start=1,
-    ):
-        print(f"Rank {position}")
-        print(f"Chunk ID: {item['chunk_id']}")
-        print(f"Page: {item['page_number']}")
+    print(f"Success: {answer_result['success']}")
+    print(f"Error: {answer_result['error']}")
+    print()
 
+    print("Answer:")
+    print(answer_result["answer"])
+
+    print()
+    print("Sources:")
+    print("-" * 45)
+
+    for source in answer_result["sources"]:
         print(
-            "Similarity:",
-            round(
-                item["similarity_score"],
-                4,
-            ),
+            f"{source['source']} | "
+            f"{source['document_id']} | "
+            f"Page {source['page_number']} | "
+            f"{source['chunk_id']}"
         )
-
-        print()
-        print(item["text"])
-        print()
-        print("-" * 45)
 
 
 if __name__ == "__main__":

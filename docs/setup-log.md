@@ -796,3 +796,35 @@ The exact submission instructions were found in the second-ranked chunk:
 The first-ranked chunk contained general assignment requirements rather than the exact submission instructions.
 
 This confirms that real-document retrieval works, while also showing that retrieval ranking can be improved later with reranking or more advanced chunking.
+
+### Grounded Answer Generation
+
+Created:
+
+`src/nova/answer_generator.py`
+
+Nova AI can now generate answers from retrieved course material using the local Qwen model.
+
+The Answer Generator:
+
+- receives semantically retrieved chunks
+- answers using only the provided course material
+- avoids unsupported outside information
+- returns structured JSON
+- requires a source for every factual claim
+- validates source labels in Python
+- programmatically adds citations to the final answer
+- supports an insufficient-context response when the retrieved material does not contain an answer
+
+Test question:
+
+`What do I need to submit for Assignment 2?`
+
+Nova correctly answered:
+
+- submit a GitHub repository link and a zipped project folder
+- include at least two screenshots showing mobile and desktop widths
+
+Both requirements were correctly cited to Source 2.
+
+This confirms the first complete grounded RAG question-answering pipeline for Nova AI.
