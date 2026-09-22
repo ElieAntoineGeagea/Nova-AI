@@ -1,41 +1,37 @@
 from pathlib import Path
 
-from nova.document_processor import DocumentProcessor
+from nova.chunk_manager import ChunkManager
+from nova.document_reader import DocumentReader
+from nova.vision_processor import VisionProcessor
 
 
-def print_result(name, result):
+def print_chunks(name, chunks):
     print()
     print(name)
-    print("=" * 40)
+    print("=" * 45)
 
-    print(f"Success: {result['success']}")
-    print(f"Method: {result['method']}")
-    print(f"Page count: {result['page_count']}")
-    print(f"Error: {result['error']}")
-
+    print(f"Chunks created: {len(chunks)}")
     print()
 
-    for page in result["pages"]:
-        print(f"Page {page['page_number']}")
-
-        if result["method"] == "text":
-            text = page.get("text", "")
-
-            if text:
-                print(text[:300])
-            else:
-                print("No text")
-
-        elif result["method"] == "vision":
-            print(page.get("data"))
-
-        print("-" * 40)
+    for chunk in chunks:
+        print(f"Chunk ID: {chunk['chunk_id']}")
+        print(f"Page: {chunk['page_number']}")
+        print(f"Chunk index: {chunk['chunk_index']}")
+        print()
+        print(chunk["text"])
+        print("-" * 45)
 
 
 def main():
     project_root = Path(__file__).resolve().parent.parent
 
-    processor = DocumentProcessor()
+    chunk_manager = ChunkManager()
+    document_reader = DocumentReader()
+    vision_processor = VisionProcessor()
+
+    # -----------------------------
+    # Test 1: Text-based PDF
+    # -----------------------------
 
     assignment_path = (
         project_root
@@ -47,54 +43,51 @@ def main():
         / "Assignment_2_Responsive_Landing_Page (1).pdf"
     )
 
-    assignment_output = (
+    assignment_result = document_reader.read_pdf_text(
+        assignment_path
+    )
+
+    assignment_chunks = chunk_manager.chunk_pages(
+        pages=assignment_result["pages"],
+        document_id="web-assignment-02",
+    )
+
+    print_chunks(
+        "Assignment 2 Chunks",
+        assignment_chunks,
+    )
+
+    # -----------------------------
+    # Test 2: Vision-based slide
+    # -----------------------------
+
+    slide_path = (
         project_root
         / "data"
         / "processed"
         / "web-programming"
         / "rendered"
-        / "assignment-02"
+        / "lecture-04"
+        / "page_003.png"
     )
 
-    lecture_path = (
-        project_root
-        / "data"
-        / "raw"
-        / "courses"
-        / "web-programming"
-        / "lectures"
-        / "04 - Layout with Flexbox.pdf"
+    vision_result = vision_processor.analyze_slide(
+        slide_path
     )
 
-    lecture_output = (
-        project_root
-        / "data"
-        / "processed"
-        / "web-programming"
-        / "rendered"
-        / "lecture-04-test"
+    vision_page = {
+        "page_number": 3,
+        "data": vision_result["data"],
+    }
+
+    lecture_chunks = chunk_manager.chunk_pages(
+        pages=[vision_page],
+        document_id="web-lecture-04",
     )
 
-    assignment_result = processor.process_pdf(
-        assignment_path,
-        assignment_output,
-        max_pages=1,
-    )
-
-    lecture_result = processor.process_pdf(
-        lecture_path,
-        lecture_output,
-        max_pages=1,
-    )
-
-    print_result(
-        "Assignment 2 Test",
-        assignment_result,
-    )
-
-    print_result(
-        "Lecture 4 Test",
-        lecture_result,
+    print_chunks(
+        "Lecture 4 Page 3 Chunks",
+        lecture_chunks,
     )
 
 

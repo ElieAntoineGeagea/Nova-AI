@@ -600,3 +600,28 @@ Lecture 4:
 - successfully extracted slide content
 
 The PDF renderer was also updated to use the current `pymupdf` import instead of the deprecated `fitz` API.
+
+### Chunk Manager
+
+Created:
+
+`src/nova/chunk_manager.py`
+
+The Chunk Manager can:
+
+- process page-level document content
+- create smaller retrieval chunks
+- preserve document IDs
+- preserve page numbers
+- assign stable chunk IDs
+- add overlap between chunks
+- work with both:
+  - normal PDF text extraction
+  - vision-extracted lecture slides
+
+Tested successfully with:
+
+- Assignment 2
+- Lecture 4 page 3
+
+This completes the first document-to-chunk pipeline needed for Nova AI RAG.
