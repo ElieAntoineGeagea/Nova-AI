@@ -775,3 +775,24 @@ Results:
 - Stored embedding dimensions: 768
 
 Nova AI can now ingest a real university PDF and persist its semantic representations locally in SQLite.
+
+### Real Course Document Retrieval
+
+Tested semantic retrieval against the actual ingested Web Programming Assignment 2 document.
+
+Query:
+
+`What do I need to submit for Assignment 2?`
+
+Nova retrieved three relevant chunks from the real assignment.
+
+The exact submission instructions were found in the second-ranked chunk:
+
+- submit a GitHub repository link
+- submit a zipped project folder
+- include at least two screenshots
+- screenshots must show mobile and desktop widths
+
+The first-ranked chunk contained general assignment requirements rather than the exact submission instructions.
+
+This confirms that real-document retrieval works, while also showing that retrieval ranking can be improved later with reranking or more advanced chunking.
