@@ -2,6 +2,7 @@ import json
 
 from ollama import chat
 
+from .homework_agent import HomeworkAgent
 from .rag_service import RAGService
 
 
@@ -14,6 +15,10 @@ class NovaOrchestrator:
         self.model = model
 
         self.rag_service = RAGService(
+            vector_store
+        )
+
+        self.homework_agent = HomeworkAgent(
             vector_store
         )
 
@@ -157,11 +162,16 @@ Rules:
             return {
                 "success": False,
                 "intent": None,
+                "intent_details": intent_result,
                 "result": None,
                 "error": intent_result["error"],
             }
 
         intent = intent_result["intent"]
+
+        # -----------------------------
+        # Normal course question
+        # -----------------------------
 
         if intent == "course_qa":
             result = self.rag_service.ask(
@@ -176,6 +186,28 @@ Rules:
                 "result": result,
                 "error": result["error"],
             }
+
+        # -----------------------------
+        # Homework request
+        # -----------------------------
+
+        if intent == "homework":
+            result = self.homework_agent.help(
+                query=query,
+                course_id=course_id,
+            )
+
+            return {
+                "success": result["success"],
+                "intent": intent,
+                "intent_details": intent_result,
+                "result": result,
+                "error": result["error"],
+            }
+
+        # -----------------------------
+        # Specialist agents not built yet
+        # -----------------------------
 
         return {
             "success": True,

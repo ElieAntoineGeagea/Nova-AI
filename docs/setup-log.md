@@ -1007,3 +1007,31 @@ The Homework Agent correctly identified requirements including:
 - mobile and desktop screenshots
 
 Submission requirements were correctly mapped to the source chunk containing the Submission Guidelines.
+
+### Homework Agent Orchestration
+
+Connected the Homework Agent to the Nova Orchestrator.
+
+The Orchestrator can now automatically execute two complete workflows:
+
+- `course_qa`
+  → Nova RAG Service
+
+- `homework`
+  → Homework Agent
+
+Tested with:
+
+`Help me solve Assignment 2 in Web Programming.`
+
+Results:
+
+- intent detected as `homework`
+- course detected as `web-programming`
+- Homework Agent executed automatically
+- assignment requirements were retrieved successfully
+- a structured step-by-step plan was generated
+- submission requirements were preserved
+- citations remained grounded in the correct retrieved source chunks
+
+Nova AI can now route a natural student request directly to the correct working specialist system without manually invoking the Homework Agent.
