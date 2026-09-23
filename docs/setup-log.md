@@ -900,3 +900,34 @@ Tested successfully with:
   → no course selected
 
 A substring-matching bug where `AI` was incorrectly detected inside the word `explain` was identified and fixed using regex whole-word matching.
+
+### Unified Nova RAG Service
+
+Created:
+
+`src/nova/rag_service.py`
+
+The RAG Service combines Nova AI's core question-answering components into one workflow:
+
+Question
+→ Course Router
+→ Course-aware semantic retrieval
+→ Grounded answer generation
+→ Validated citations
+
+The service can automatically determine the relevant university course or accept an explicit course ID when the course is already known.
+
+Tested with:
+
+`What do I need to submit for Assignment 2 in Web Programming?`
+
+Results:
+
+- course automatically detected as `web-programming`
+- routing confidence: 1.0
+- semantic retrieval succeeded
+- grounded answer generated successfully
+- submission requirements were complete
+- factual claims included validated source citations
+
+Nova AI now has a complete course-aware RAG question-answering service accessible through a single `ask()` call.

@@ -1,65 +1,74 @@
-from nova.course_router import CourseRouter
+from pathlib import Path
 
-
-def test_question(
-    router,
-    question,
-):
-    result = router.route(
-        question
-    )
-
-    print()
-    print(f"Question: {question}")
-    print(
-        f"Success: "
-        f"{result['success']}"
-    )
-    print(
-        f"Course ID: "
-        f"{result['course_id']}"
-    )
-    print(
-        f"Confidence: "
-        f"{result['confidence']}"
-    )
-    print(
-        f"Reason: "
-        f"{result['reason']}"
-    )
-    print(
-        f"Error: "
-        f"{result['error']}"
-    )
-    print("-" * 50)
+from nova.rag_service import RAGService
+from nova.vector_store import VectorStore
 
 
 def main():
-    router = CourseRouter()
+    project_root = Path(__file__).resolve().parent.parent
 
-    print("Nova AI - Course Router Test")
-    print("=" * 50)
-
-    test_question(
-        router,
-        (
-            "What do I need to submit "
-            "for Assignment 2 in Web Programming?"
-        ),
+    database_path = (
+        project_root
+        / "data"
+        / "processed"
+        / "nova_course_test.db"
     )
 
-    test_question(
-        router,
-        (
-            "Explain linked lists and "
-            "how to insert a node."
-        ),
+    vector_store = VectorStore(
+        database_path
     )
 
-    test_question(
-        router,
-        "Help me study for tomorrow.",
+    rag_service = RAGService(
+        vector_store
     )
+
+    query = (
+        "What do I need to submit for "
+        "Assignment 2 in Web Programming?"
+    )
+
+    result = rag_service.ask(
+        query=query,
+        top_k=3,
+    )
+
+    print("Nova AI - RAG Service Test")
+    print("=" * 45)
+
+    print(f"Question: {query}")
+    print()
+    print(f"Success: {result['success']}")
+    print(f"Course: {result['course_id']}")
+    print(f"Error: {result['error']}")
+    print()
+
+    if result["routing"]:
+        print("Routing:")
+        print(
+            f"Confidence: "
+            f"{result['routing']['confidence']}"
+        )
+        print(
+            f"Reason: "
+            f"{result['routing']['reason']}"
+        )
+        print()
+
+    if result["answer"]:
+        print("Answer:")
+        print(result["answer"])
+        print()
+
+    print("Sources:")
+    print("-" * 45)
+
+    for source in result["sources"]:
+        print(
+            f"{source['source']} | "
+            f"{source['document_id']} | "
+            f"Page {source['page_number']} | "
+            f"{source['chunk_id']}"
+        )
 
 
 if __name__ == "__main__":
