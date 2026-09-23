@@ -868,3 +868,35 @@ Results:
 - NLP retrieval correctly returned no matching chunks
 
 This establishes the first course-aware RAG pipeline for Nova AI.
+
+### Automatic Course Routing
+
+Created:
+
+`src/nova/course_router.py`
+
+Nova AI can now determine which university course a student's question belongs to.
+
+The Course Router uses two routing methods:
+
+1. Deterministic course-name detection
+   - detects explicit course names and short names
+   - uses whole-word matching to avoid substring errors
+
+2. Local LLM classification
+   - uses Qwen when the course is not explicitly mentioned
+   - returns a course ID, confidence score, and reason
+   - can return no course when the question is ambiguous
+
+Tested successfully with:
+
+- Web Programming assignment question
+  → `web-programming`
+
+- Linked list question
+  → `data-structures-and-algorithms`
+
+- Ambiguous study request
+  → no course selected
+
+A substring-matching bug where `AI` was incorrectly detected inside the word `explain` was identified and fixed using regex whole-word matching.
