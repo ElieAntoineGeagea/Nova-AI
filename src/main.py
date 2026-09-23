@@ -1,11 +1,34 @@
+from nova.orchestrator import NovaOrchestrator
+from nova.vector_store import VectorStore
+
 from pathlib import Path
 
-from nova.rag_service import RAGService
-from nova.vector_store import VectorStore
+
+def test_intent(
+    orchestrator,
+    query,
+):
+    result = orchestrator.classify_intent(
+        query
+    )
+
+    print()
+    print(f"Request: {query}")
+    print(f"Success: {result['success']}")
+    print(f"Intent: {result['intent']}")
+    print(
+        f"Confidence: "
+        f"{result['confidence']}"
+    )
+    print(f"Reason: {result['reason']}")
+    print(f"Error: {result['error']}")
+    print("-" * 55)
 
 
 def main():
-    project_root = Path(__file__).resolve().parent.parent
+    project_root = (
+        Path(__file__).resolve().parent.parent
+    )
 
     database_path = (
         project_root
@@ -18,57 +41,49 @@ def main():
         database_path
     )
 
-    rag_service = RAGService(
+    orchestrator = NovaOrchestrator(
         vector_store
     )
 
-    query = (
-        "What do I need to submit for "
-        "Assignment 2 in Web Programming?"
+    print("Nova AI - Orchestrator Intent Test")
+    print("=" * 55)
+
+    test_intent(
+        orchestrator,
+        "What is Flexbox in Web Programming?",
     )
 
-    result = rag_service.ask(
-        query=query,
-        top_k=3,
+    test_intent(
+        orchestrator,
+        (
+            "Help me solve Assignment 2 "
+            "in Web Programming."
+        ),
     )
 
-    print("Nova AI - RAG Service Test")
-    print("=" * 45)
+    test_intent(
+        orchestrator,
+        (
+            "Summarize Lecture 4 "
+            "in Web Programming."
+        ),
+    )
 
-    print(f"Question: {query}")
-    print()
-    print(f"Success: {result['success']}")
-    print(f"Course: {result['course_id']}")
-    print(f"Error: {result['error']}")
-    print()
+    test_intent(
+        orchestrator,
+        (
+            "Make me 20 QCM questions "
+            "about CSS."
+        ),
+    )
 
-    if result["routing"]:
-        print("Routing:")
-        print(
-            f"Confidence: "
-            f"{result['routing']['confidence']}"
-        )
-        print(
-            f"Reason: "
-            f"{result['routing']['reason']}"
-        )
-        print()
-
-    if result["answer"]:
-        print("Answer:")
-        print(result["answer"])
-        print()
-
-    print("Sources:")
-    print("-" * 45)
-
-    for source in result["sources"]:
-        print(
-            f"{source['source']} | "
-            f"{source['document_id']} | "
-            f"Page {source['page_number']} | "
-            f"{source['chunk_id']}"
-        )
+    test_intent(
+        orchestrator,
+        (
+            "Create a mock exam "
+            "for DSA."
+        ),
+    )
 
 
 if __name__ == "__main__":

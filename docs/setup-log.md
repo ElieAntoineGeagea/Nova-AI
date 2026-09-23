@@ -931,3 +931,33 @@ Results:
 - factual claims included validated source citations
 
 Nova AI now has a complete course-aware RAG question-answering service accessible through a single `ask()` call.
+
+### Nova Orchestrator
+
+Created:
+
+`src/nova/orchestrator.py`
+
+The Nova Orchestrator provides the first agent-routing layer for Nova AI.
+
+It can classify student requests into:
+
+- `course_qa`
+- `homework`
+- `summary`
+- `qcm`
+- `mock_exam`
+
+The `course_qa` intent is already connected to the Nova RAG Service.
+
+The remaining intents are recognized and will be connected to specialist agents.
+
+Intent routing was tested successfully with:
+
+- Flexbox explanation → `course_qa`
+- Assignment help → `homework`
+- Lecture summary → `summary`
+- QCM generation → `qcm`
+- Mock exam generation → `mock_exam`
+
+All five test requests were classified correctly.
