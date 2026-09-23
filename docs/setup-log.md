@@ -961,3 +961,49 @@ Intent routing was tested successfully with:
 - Mock exam generation → `mock_exam`
 
 All five test requests were classified correctly.
+
+### Homework Agent
+
+Created:
+
+`src/nova/homework_agent.py`
+
+The Homework Agent provides step-by-step help for university assignments using course-aware retrieval.
+
+The agent can:
+
+- automatically determine the relevant course
+- retrieve relevant assignment material
+- explain the assignment goal
+- break the work into manageable steps
+- preserve explicit assignment requirements
+- preserve submission requirements
+- distinguish course requirements from workflow suggestions
+- verify supporting evidence against retrieved source text
+- attach citations programmatically instead of trusting the LLM to choose source labels
+
+Initial citation testing revealed that the language model could select an incorrect source label even when the generated homework guidance was correct.
+
+The citation system was therefore redesigned:
+
+LLM-generated evidence
+→ Python searches actual retrieved source text
+→ matching source is identified
+→ citation is attached programmatically
+
+Tested successfully with Web Programming Assignment 2.
+
+The Homework Agent correctly identified requirements including:
+
+- multi-section landing page
+- CSS Grid for overall layout
+- Flexbox within sections
+- mobile-first design
+- media query
+- design-system requirements
+- responsive layout constraints
+- GitHub repository submission
+- zipped project folder
+- mobile and desktop screenshots
+
+Submission requirements were correctly mapped to the source chunk containing the Submission Guidelines.

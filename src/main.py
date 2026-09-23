@@ -1,28 +1,7 @@
-from nova.orchestrator import NovaOrchestrator
-from nova.vector_store import VectorStore
-
 from pathlib import Path
 
-
-def test_intent(
-    orchestrator,
-    query,
-):
-    result = orchestrator.classify_intent(
-        query
-    )
-
-    print()
-    print(f"Request: {query}")
-    print(f"Success: {result['success']}")
-    print(f"Intent: {result['intent']}")
-    print(
-        f"Confidence: "
-        f"{result['confidence']}"
-    )
-    print(f"Reason: {result['reason']}")
-    print(f"Error: {result['error']}")
-    print("-" * 55)
+from nova.homework_agent import HomeworkAgent
+from nova.vector_store import VectorStore
 
 
 def main():
@@ -41,49 +20,45 @@ def main():
         database_path
     )
 
-    orchestrator = NovaOrchestrator(
+    homework_agent = HomeworkAgent(
         vector_store
     )
 
-    print("Nova AI - Orchestrator Intent Test")
-    print("=" * 55)
-
-    test_intent(
-        orchestrator,
-        "What is Flexbox in Web Programming?",
+    query = (
+        "Help me solve Assignment 2 "
+        "in Web Programming."
     )
 
-    test_intent(
-        orchestrator,
-        (
-            "Help me solve Assignment 2 "
-            "in Web Programming."
-        ),
+    result = homework_agent.help(
+        query=query,
+        top_k=3,
     )
 
-    test_intent(
-        orchestrator,
-        (
-            "Summarize Lecture 4 "
-            "in Web Programming."
-        ),
-    )
+    print("Nova AI - Homework Agent Test")
+    print("=" * 50)
 
-    test_intent(
-        orchestrator,
-        (
-            "Make me 20 QCM questions "
-            "about CSS."
-        ),
-    )
+    print(f"Request: {query}")
+    print()
+    print(f"Success: {result['success']}")
+    print(f"Course: {result['course_id']}")
+    print(f"Error: {result['error']}")
+    print()
 
-    test_intent(
-        orchestrator,
-        (
-            "Create a mock exam "
-            "for DSA."
-        ),
-    )
+    if result["response"]:
+        print("Homework Help:")
+        print(result["response"])
+        print()
+
+    print("Sources:")
+    print("-" * 50)
+
+    for source in result["sources"]:
+        print(
+            f"{source['source']} | "
+            f"{source['document_id']} | "
+            f"Page {source['page_number']} | "
+            f"{source['chunk_id']}"
+        )
 
 
 if __name__ == "__main__":
