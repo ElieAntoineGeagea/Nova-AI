@@ -1035,3 +1035,50 @@ Results:
 - citations remained grounded in the correct retrieved source chunks
 
 Nova AI can now route a natural student request directly to the correct working specialist system without manually invoking the Homework Agent.
+
+### Summarizer Agent
+
+Created:
+
+`src/nova/summarizer_agent.py`
+
+The Summarizer Agent can summarize an indexed university document using course-aware document retrieval.
+
+The agent can:
+
+- automatically determine the relevant course
+- identify a requested lecture or assignment
+- load all indexed chunks belonging to the target document
+- preserve document order using page and chunk numbers
+- summarize the document broadly rather than retrieving only a few relevant chunks
+- generate evidence-backed summary points
+- map evidence back to actual source chunks
+- attach citations programmatically
+- detect source chunks that were not covered in the initial summary
+- perform a targeted second pass to include important missing sections
+
+Tested successfully with Web Programming Assignment 2.
+
+The initial implementation summarized the assignment requirements but omitted the grading rubric.
+
+A coverage-checking stage was therefore added:
+
+Initial summary
+→ identify unused source chunks
+→ summarize important missing content
+→ append verified points
+
+The improved summary covered:
+
+- assignment purpose
+- CSS Grid requirements
+- Flexbox requirements
+- mobile-first responsive design
+- media queries
+- design-system requirements
+- layout constraints
+- technical CSS requirements
+- submission instructions
+- grading rubric criteria
+
+One generated point could not be confidently matched to exact source evidence and was explicitly marked as unverified instead of receiving a potentially incorrect citation.
