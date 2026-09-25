@@ -1116,3 +1116,51 @@ Results:
 - citations remained grounded in the indexed source chunks
 
 Nova AI can now route natural summary requests directly to the Summarizer Agent without manual invocation.
+
+### QCM Agent
+
+Created:
+
+`src/nova/qcm_agent.py`
+
+The QCM Agent generates multiple-choice practice questions using indexed university material.
+
+Several generation strategies were tested.
+
+Earlier approaches allowed the language model to generate the question-answer relationship directly. This produced plausible but unsupported questions, including cases where a concept appeared in the evidence but did not actually answer the question.
+
+The final V1 design uses deterministic grounding:
+
+Indexed course chunks
+→ Python extracts exact source statements
+→ Qwen selects a meaningful answer phrase contained in the statement
+→ Python verifies that the answer exists in the statement
+→ Python removes the answer phrase to create the question
+→ distractors are added
+→ the correct option is assigned programmatically
+
+This prevents the model from inventing the factual relationship between the question and answer.
+
+The QCM Agent also:
+
+- automatically determines the course
+- detects the requested number of questions
+- defaults to 10 questions when no number is specified
+- limits generation to 30 questions per request
+- preserves source citations
+- rejects facts that cannot be grounded in the indexed course material
+
+Tested successfully with:
+
+`Make me 5 QCM questions about Assignment 2 in Web Programming.`
+
+Results:
+
+- course: `web-programming`
+- 5 requested questions
+- 5 generated questions
+- all questions grounded in actual Assignment 2 source statements
+- no unverified questions
+- no invented requirements
+
+The V1 QCM format currently favors grounded fill-in-the-blank multiple-choice questions. Greater question-style diversity can be added later while preserving the same grounding guarantees.
