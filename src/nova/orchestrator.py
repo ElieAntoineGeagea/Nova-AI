@@ -3,6 +3,7 @@ import json
 from ollama import chat
 
 from .homework_agent import HomeworkAgent
+from .qcm_agent import QCMAgent
 from .rag_service import RAGService
 from .summarizer_agent import SummarizerAgent
 
@@ -24,6 +25,10 @@ class NovaOrchestrator:
         )
 
         self.summarizer_agent = SummarizerAgent(
+            vector_store
+        )
+
+        self.qcm_agent = QCMAgent(
             vector_store
         )
 
@@ -58,7 +63,7 @@ a lecture, assignment, or document.
 
 qcm:
 The student asks for multiple-choice questions,
-MCQs, QCMs, or quiz practice.
+MCQs, QCMs, quiz questions, or quiz practice.
 
 mock_exam:
 The student asks for a full practice exam,
@@ -216,7 +221,27 @@ Rules:
         # -----------------------------
 
         if intent == "summary":
-            result = self.summarizer_agent.summarize(
+            result = (
+                self.summarizer_agent.summarize(
+                    query=query,
+                    course_id=course_id,
+                )
+            )
+
+            return {
+                "success": result["success"],
+                "intent": intent,
+                "intent_details": intent_result,
+                "result": result,
+                "error": result["error"],
+            }
+
+        # -----------------------------
+        # QCM request
+        # -----------------------------
+
+        if intent == "qcm":
+            result = self.qcm_agent.generate(
                 query=query,
                 course_id=course_id,
             )
@@ -230,7 +255,7 @@ Rules:
             }
 
         # -----------------------------
-        # Specialist agents not built yet
+        # Mock Exam Agent not built yet
         # -----------------------------
 
         return {

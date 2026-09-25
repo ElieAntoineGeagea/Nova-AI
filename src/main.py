@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from nova.qcm_agent import QCMAgent
+from nova.orchestrator import NovaOrchestrator
 from nova.vector_store import VectorStore
 
 
@@ -20,7 +20,7 @@ def main():
         database_path
     )
 
-    qcm_agent = QCMAgent(
+    orchestrator = NovaOrchestrator(
         vector_store
     )
 
@@ -30,12 +30,11 @@ def main():
         "in Web Programming."
     )
 
-    result = qcm_agent.generate(
-        query=query,
-        top_k=8,
+    result = orchestrator.handle(
+        query=query
     )
 
-    print("Nova AI - QCM Agent Test")
+    print("Nova AI - Orchestrator QCM Test")
     print("=" * 55)
 
     print(f"Request: {query}")
@@ -47,13 +46,8 @@ def main():
     )
 
     print(
-        f"Course: "
-        f"{result['course_id']}"
-    )
-
-    print(
-        f"Questions generated: "
-        f"{len(result['questions'])}"
+        f"Intent: "
+        f"{result['intent']}"
     )
 
     print(
@@ -63,21 +57,66 @@ def main():
 
     print()
 
-    if result["formatted_qcm"]:
-        print("QCM:")
-        print(result["formatted_qcm"])
+    intent_details = result.get(
+        "intent_details"
+    )
 
-    print()
-    print("Sources:")
-    print("-" * 55)
+    if intent_details:
+        print("Intent Routing:")
 
-    for source in result["sources"]:
         print(
-            f"{source['source']} | "
-            f"{source['document_id']} | "
-            f"Page {source['page_number']} | "
-            f"{source['chunk_id']}"
+            f"Confidence: "
+            f"{intent_details['confidence']}"
         )
+
+        print(
+            f"Reason: "
+            f"{intent_details['reason']}"
+        )
+
+        print()
+
+    agent_result = result.get(
+        "result"
+    )
+
+    if agent_result:
+        print(
+            f"Course: "
+            f"{agent_result['course_id']}"
+        )
+
+        print(
+            f"Questions generated: "
+            f"{len(agent_result['questions'])}"
+        )
+
+        print()
+
+        if agent_result.get(
+            "formatted_qcm"
+        ):
+            print("QCM:")
+            print(
+                agent_result[
+                    "formatted_qcm"
+                ]
+            )
+
+        print()
+        print("Sources:")
+        print("-" * 55)
+
+        for source in agent_result.get(
+            "sources",
+            [],
+        ):
+            print(
+                f"{source['source']} | "
+                f"{source['document_id']} | "
+                f"Page {source['page_number']} | "
+                f"{source['chunk_id']}"
+            )
 
 
 if __name__ == "__main__":

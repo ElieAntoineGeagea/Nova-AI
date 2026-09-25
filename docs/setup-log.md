@@ -1163,4 +1163,40 @@ Results:
 - no unverified questions
 - no invented requirements
 
-The V1 QCM format currently favors grounded fill-in-the-blank multiple-choice questions. Greater question-style diversity can be added later while preserving the same grounding guarantees.
+The V1 Q
+
+### QCM Agent Orchestration
+
+Connected the QCM Agent to the Nova Orchestrator.
+
+The Orchestrator can now automatically execute four complete workflows:
+
+- `course_qa`
+  → Nova RAG Service
+
+- `homework`
+  → Homework Agent
+
+- `summary`
+  → Summarizer Agent
+
+- `qcm`
+  → QCM Agent
+
+Tested with:
+
+`Make me 5 QCM questions about Assignment 2 in Web Programming.`
+
+Results:
+
+- intent detected as `qcm`
+- course detected as `web-programming`
+- QCM Agent executed automatically
+- 5 questions requested
+- 5 grounded questions generated
+- every question was built from an exact statement in the indexed course material
+- correct answers were verified against the source statement
+- citations were preserved
+- no unsupported or unverified questions were included
+
+Nova AI can now route natural quiz-generation requests directly to the QCM Agent.CM format currently favors grounded fill-in-the-blank multiple-choice questions. Greater question-style diversity can be added later while preserving the same grounding guarantees.
