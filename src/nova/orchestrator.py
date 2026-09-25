@@ -4,6 +4,7 @@ from ollama import chat
 
 from .homework_agent import HomeworkAgent
 from .rag_service import RAGService
+from .summarizer_agent import SummarizerAgent
 
 
 class NovaOrchestrator:
@@ -19,6 +20,10 @@ class NovaOrchestrator:
         )
 
         self.homework_agent = HomeworkAgent(
+            vector_store
+        )
+
+        self.summarizer_agent = SummarizerAgent(
             vector_store
         )
 
@@ -48,7 +53,8 @@ checking, or understanding an assignment,
 exercise, project, or homework.
 
 summary:
-The student asks to summarize course material.
+The student asks to summarize course material,
+a lecture, assignment, or document.
 
 qcm:
 The student asks for multiple-choice questions,
@@ -193,6 +199,24 @@ Rules:
 
         if intent == "homework":
             result = self.homework_agent.help(
+                query=query,
+                course_id=course_id,
+            )
+
+            return {
+                "success": result["success"],
+                "intent": intent,
+                "intent_details": intent_result,
+                "result": result,
+                "error": result["error"],
+            }
+
+        # -----------------------------
+        # Summary request
+        # -----------------------------
+
+        if intent == "summary":
+            result = self.summarizer_agent.summarize(
                 query=query,
                 course_id=course_id,
             )

@@ -1082,3 +1082,37 @@ The improved summary covered:
 - grading rubric criteria
 
 One generated point could not be confidently matched to exact source evidence and was explicitly marked as unverified instead of receiving a potentially incorrect citation.
+
+### Summarizer Agent Orchestration
+
+Connected the Summarizer Agent to the Nova Orchestrator.
+
+The Orchestrator can now automatically execute three complete workflows:
+
+- `course_qa`
+  → Nova RAG Service
+
+- `homework`
+  → Homework Agent
+
+- `summary`
+  → Summarizer Agent
+
+Tested with:
+
+`Summarize Assignment 2 in Web Programming.`
+
+Results:
+
+- intent detected as `summary`
+- course detected as `web-programming`
+- target document detected as `web-assignment-02`
+- Summarizer Agent executed automatically
+- full-document summary generated
+- assignment requirements were preserved
+- technical requirements were included
+- submission requirements were included
+- grading rubric information from page 2 was included
+- citations remained grounded in the indexed source chunks
+
+Nova AI can now route natural summary requests directly to the Summarizer Agent without manual invocation.

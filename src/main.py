@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from nova.summarizer_agent import SummarizerAgent
+from nova.orchestrator import NovaOrchestrator
 from nova.vector_store import VectorStore
 
 
@@ -20,7 +20,7 @@ def main():
         database_path
     )
 
-    summarizer_agent = SummarizerAgent(
+    orchestrator = NovaOrchestrator(
         vector_store
     )
 
@@ -29,11 +29,11 @@ def main():
         "in Web Programming."
     )
 
-    result = summarizer_agent.summarize(
+    result = orchestrator.handle(
         query=query
     )
 
-    print("Nova AI - Summarizer Agent Test")
+    print("Nova AI - Orchestrator Summary Test")
     print("=" * 55)
 
     print(f"Request: {query}")
@@ -45,13 +45,8 @@ def main():
     )
 
     print(
-        f"Course: "
-        f"{result['course_id']}"
-    )
-
-    print(
-        f"Document: "
-        f"{result['document_id']}"
+        f"Intent: "
+        f"{result['intent']}"
     )
 
     print(
@@ -61,21 +56,62 @@ def main():
 
     print()
 
-    if result["summary"]:
-        print("Summary:")
-        print(result["summary"])
+    intent_details = result.get(
+        "intent_details"
+    )
+
+    if intent_details:
+        print("Intent Routing:")
+
+        print(
+            f"Confidence: "
+            f"{intent_details['confidence']}"
+        )
+
+        print(
+            f"Reason: "
+            f"{intent_details['reason']}"
+        )
+
         print()
 
-    print("Sources:")
-    print("-" * 55)
+    agent_result = result.get(
+        "result"
+    )
 
-    for source in result["sources"]:
+    if agent_result:
         print(
-            f"{source['source']} | "
-            f"{source['document_id']} | "
-            f"Page {source['page_number']} | "
-            f"{source['chunk_id']}"
+            f"Course: "
+            f"{agent_result['course_id']}"
         )
+
+        print(
+            f"Document: "
+            f"{agent_result['document_id']}"
+        )
+
+        print()
+
+        if agent_result.get("summary"):
+            print("Summary:")
+            print(
+                agent_result["summary"]
+            )
+            print()
+
+        print("Sources:")
+        print("-" * 55)
+
+        for source in agent_result.get(
+            "sources",
+            [],
+        ):
+            print(
+                f"{source['source']} | "
+                f"{source['document_id']} | "
+                f"Page {source['page_number']} | "
+                f"{source['chunk_id']}"
+            )
 
 
 if __name__ == "__main__":
