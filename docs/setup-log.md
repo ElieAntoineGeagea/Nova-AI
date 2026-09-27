@@ -1372,3 +1372,33 @@ Results:
 - permanent `nova.db` remained at 0 chunks
 
 The production ingestion discovery layer is ready for real indexing.
+
+### First Production Documents Indexed
+
+Performed the first real ingestion into Nova AI's permanent database:
+
+`data/processed/nova.db`
+
+The initial production ingestion intentionally focused on the three text-based Web Programming documents before processing the image-based lecture PDFs.
+
+Documents indexed:
+
+- `web-programming-assignment-01`
+- `web-programming-assignment-02`
+- `web-programming-syllabus`
+
+Results:
+
+- 3 documents selected
+- 3 documents successfully processed
+- 0 documents failed
+- Assignment 1 produced 3 chunks
+- Assignment 2 produced 3 chunks
+- Syllabus produced 9 chunks
+- 15 total chunks stored in `nova.db`
+
+All three documents were processed using the text extraction pipeline.
+
+The permanent Nova knowledge database now contains its first real university course material.
+
+The six image-based Web Programming lecture PDFs remain to be processed through the local PDF rendering and Ollama vision pipeline.

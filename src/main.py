@@ -4,7 +4,7 @@ from nova.vector_store import VectorStore
 
 
 def main():
-    print("Nova AI - Production Ingestion Dry Run")
+    print("Nova AI - First Production Ingestion")
     print("=" * 60)
 
     vector_store = VectorStore(
@@ -15,60 +15,107 @@ def main():
         vector_store
     )
 
-    result = production_ingestion.ingest_all(
-        dry_run=True
+    documents = (
+        production_ingestion.discover_documents()
     )
 
-    print(
-        f"Success: "
-        f"{result['success']}"
-    )
+    target_document_ids = {
+        "web-programming-assignment-01",
+        "web-programming-assignment-02",
+        "web-programming-syllabus",
+    }
+
+    target_documents = [
+        document
+        for document in documents
+        if document["document_id"]
+        in target_document_ids
+    ]
 
     print(
-        f"Documents found: "
-        f"{result['documents_found']}"
+        f"Documents selected: "
+        f"{len(target_documents)}"
     )
 
     print()
 
-    print("Documents discovered:")
-    print("-" * 60)
+    total_chunks_saved = 0
+    successful_documents = 0
+    failed_documents = 0
 
-    for number, document in enumerate(
-        result["documents"],
-        start=1,
-    ):
+    for document in target_documents:
         print(
-            f"{number}. "
+            f"Ingesting: "
             f"{document['document_id']}"
         )
 
-        print(
-            f"   Course: "
-            f"{document['course_id']}"
+        result = (
+            production_ingestion.ingest_document(
+                document
+            )
         )
 
         print(
-            f"   Type: "
-            f"{document['document_type']}"
+            f"Success: "
+            f"{result['success']}"
         )
 
         print(
-            f"   File: "
-            f"{document['file_path'].name}"
+            f"Method: "
+            f"{result.get('method')}"
         )
 
-        print()
+        print(
+            f"Chunks created: "
+            f"{result.get('chunks_created', 0)}"
+        )
 
-    print("-" * 60)
+        print(
+            f"Chunks saved: "
+            f"{result.get('chunks_saved', 0)}"
+        )
+
+        print(
+            f"Error: "
+            f"{result.get('error')}"
+        )
+
+        print("-" * 60)
+
+        if result["success"]:
+            successful_documents += 1
+
+            total_chunks_saved += (
+                result.get(
+                    "chunks_saved",
+                    0,
+                )
+            )
+
+        else:
+            failed_documents += 1
+
+    print()
+    print("Production ingestion summary")
+    print("=" * 60)
 
     print(
-        "No documents were processed "
-        "because this was a dry run."
+        f"Successful documents: "
+        f"{successful_documents}"
     )
 
     print(
-        f"Chunks currently in nova.db: "
+        f"Failed documents: "
+        f"{failed_documents}"
+    )
+
+    print(
+        f"Chunks saved this run: "
+        f"{total_chunks_saved}"
+    )
+
+    print(
+        f"Total chunks in nova.db: "
         f"{vector_store.count_chunks()}"
     )
 
