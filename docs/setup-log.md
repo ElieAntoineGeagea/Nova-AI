@@ -1200,3 +1200,61 @@ Results:
 - no unsupported or unverified questions were included
 
 Nova AI can now route natural quiz-generation requests directly to the QCM Agent.CM format currently favors grounded fill-in-the-blank multiple-choice questions. Greater question-style diversity can be added later while preserving the same grounding guarantees.
+
+### Mock Exam Agent
+
+Created:
+
+`src/nova/mock_exam_agent.py`
+
+The Mock Exam Agent creates structured practice exams using only indexed university material.
+
+The V1 mock exam contains:
+
+- 5 Multiple Choice questions
+- 4 Short Answer questions
+- 3 Applied Questions
+
+Several implementations were tested.
+
+An early version allowed the language model to generate complete exam questions directly. This caused:
+
+- unsupported technical concepts
+- duplicate questions
+- unverified answers
+- outside information not present in the indexed material
+
+The final V1 architecture uses deterministic grounding.
+
+Multiple Choice:
+- generated through the grounded QCM Agent
+- based on exact indexed statements
+- correct answers validated against source material
+
+Short Answer:
+- generated from exact indexed course statements
+- model answers preserve the original source statement
+- source citations are attached directly
+
+Applied Questions:
+- generated from explicit indexed course requirements
+- questions ask how a solution would satisfy the requirement
+- model answers preserve the exact requirement
+- citations remain tied to the original source
+
+The agent also allocates source material across sections to reduce duplication.
+
+Tested successfully with:
+
+`Create a mock exam for Web Programming.`
+
+Results:
+
+- course: `web-programming`
+- 5 grounded Multiple Choice questions
+- 4 grounded Short Answer questions
+- 3 grounded Applied Questions
+- 12 total questions
+- no unverified answers
+- no unsupported outside facts
+- all three exam sections populated successfully
