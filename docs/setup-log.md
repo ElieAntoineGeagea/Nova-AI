@@ -1447,3 +1447,38 @@ Production test results:
   - at least two screenshots showing mobile and desktop widths
 
 Explicit document targeting is now active in the production RAG workflow.
+
+### First Production Vision Lecture Indexed
+
+Performed the first production ingestion of an image-based lecture PDF into the permanent Nova database.
+
+Document:
+
+`web-programming-lecture-04`
+
+Source:
+
+`04 - Layout with Flexbox.pdf`
+
+Pipeline:
+
+PDF
+→ page rendering
+→ local Qwen2.5-VL vision processing
+→ structured slide extraction
+→ chunking
+→ local embeddings
+→ permanent vector database
+
+Results:
+
+- processing method: `vision`
+- source PDF: 18 pages
+- 15 chunks created
+- 15 chunks embedded
+- 15 chunks saved
+- 0 embedding failures
+- no ingestion errors
+- `nova.db` increased from 15 to 30 chunks
+
+This confirms that Nova's production ingestion pipeline works end-to-end for both text-based PDFs and image-based lecture PDFs without requiring a cloud AI API.
