@@ -1402,3 +1402,48 @@ All three documents were processed using the text extraction pipeline.
 The permanent Nova knowledge database now contains its first real university course material.
 
 The six image-based Web Programming lecture PDFs remain to be processed through the local PDF rendering and Ollama vision pipeline.
+
+
+### Explicit Document Targeting
+
+Production testing of `nova.db` revealed a retrieval issue.
+
+A question explicitly asking about Web Programming Assignment 2 could retrieve semantically similar chunks from:
+
+- Assignment 1
+- Assignment 2
+- the syllabus
+
+This caused an answer about Assignment 2 to incorrectly include submission instructions from Assignment 1.
+
+The Nova RAG Service was updated with explicit document targeting.
+
+When a query explicitly references:
+
+- `Assignment N`
+- `Lecture N`
+- `Syllabus`
+
+Nova now detects the requested document before semantic retrieval and limits the answer context to chunks belonging to that document.
+
+Example:
+
+`What are the submission requirements for Assignment 2 in Web Programming?`
+
+Now resolves to:
+
+`web-programming-assignment-02`
+
+Production test results:
+
+- permanent database: `nova.db`
+- 15 production chunks available
+- course detected as `web-programming`
+- only Assignment 2 chunks were supplied to answer generation
+- Assignment 1 contamination was eliminated
+- correct submission requirements were returned:
+  - GitHub repository link
+  - zipped project folder
+  - at least two screenshots showing mobile and desktop widths
+
+Explicit document targeting is now active in the production RAG workflow.

@@ -1,123 +1,119 @@
 from nova.app_config import NOVA_DATABASE_PATH
-from nova.production_ingestion import ProductionIngestion
+from nova.orchestrator import NovaOrchestrator
 from nova.vector_store import VectorStore
 
 
 def main():
-    print("Nova AI - First Production Ingestion")
+    print("Nova AI - Production Orchestrator Test")
     print("=" * 60)
 
     vector_store = VectorStore(
         NOVA_DATABASE_PATH
     )
 
-    production_ingestion = ProductionIngestion(
+    print(
+        f"Database: "
+        f"{NOVA_DATABASE_PATH}"
+    )
+
+    print(
+        f"Chunks in database: "
+        f"{vector_store.count_chunks()}"
+    )
+
+    print()
+
+    orchestrator = NovaOrchestrator(
         vector_store
     )
 
-    documents = (
-        production_ingestion.discover_documents()
+    query = (
+        "What are the submission requirements "
+        "for Assignment 2 in Web Programming?"
     )
 
-    target_document_ids = {
-        "web-programming-assignment-01",
-        "web-programming-assignment-02",
-        "web-programming-syllabus",
-    }
+    result = orchestrator.handle(
+        query=query
+    )
 
-    target_documents = [
-        document
-        for document in documents
-        if document["document_id"]
-        in target_document_ids
-    ]
+    print(f"Question: {query}")
+    print()
 
     print(
-        f"Documents selected: "
-        f"{len(target_documents)}"
+        f"Success: "
+        f"{result['success']}"
+    )
+
+    print(
+        f"Intent: "
+        f"{result['intent']}"
+    )
+
+    print(
+        f"Error: "
+        f"{result['error']}"
     )
 
     print()
 
-    total_chunks_saved = 0
-    successful_documents = 0
-    failed_documents = 0
+    intent_details = result.get(
+        "intent_details"
+    )
 
-    for document in target_documents:
+    if intent_details:
+        print("Intent Routing:")
+
         print(
-            f"Ingesting: "
-            f"{document['document_id']}"
+            f"Confidence: "
+            f"{intent_details['confidence']}"
         )
 
-        result = (
-            production_ingestion.ingest_document(
-                document
+        print(
+            f"Reason: "
+            f"{intent_details['reason']}"
+        )
+
+        print()
+
+    agent_result = result.get(
+        "result"
+    )
+
+    if agent_result:
+        print(
+            f"Course: "
+            f"{agent_result.get('course_id')}"
+        )
+
+        print()
+
+        if agent_result.get("answer"):
+            print("Answer:")
+            print(
+                agent_result["answer"]
             )
-        )
 
-        print(
-            f"Success: "
-            f"{result['success']}"
-        )
+        elif agent_result.get("response"):
+            print("Response:")
+            print(
+                agent_result["response"]
+            )
 
-        print(
-            f"Method: "
-            f"{result.get('method')}"
-        )
+        print()
 
-        print(
-            f"Chunks created: "
-            f"{result.get('chunks_created', 0)}"
-        )
-
-        print(
-            f"Chunks saved: "
-            f"{result.get('chunks_saved', 0)}"
-        )
-
-        print(
-            f"Error: "
-            f"{result.get('error')}"
-        )
-
+        print("Sources:")
         print("-" * 60)
 
-        if result["success"]:
-            successful_documents += 1
-
-            total_chunks_saved += (
-                result.get(
-                    "chunks_saved",
-                    0,
-                )
+        for source in agent_result.get(
+            "sources",
+            [],
+        ):
+            print(
+                f"{source['source']} | "
+                f"{source['document_id']} | "
+                f"Page {source['page_number']} | "
+                f"{source['chunk_id']}"
             )
-
-        else:
-            failed_documents += 1
-
-    print()
-    print("Production ingestion summary")
-    print("=" * 60)
-
-    print(
-        f"Successful documents: "
-        f"{successful_documents}"
-    )
-
-    print(
-        f"Failed documents: "
-        f"{failed_documents}"
-    )
-
-    print(
-        f"Chunks saved this run: "
-        f"{total_chunks_saved}"
-    )
-
-    print(
-        f"Total chunks in nova.db: "
-        f"{vector_store.count_chunks()}"
-    )
 
 
 if __name__ == "__main__":
