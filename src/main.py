@@ -4,7 +4,7 @@ from nova.vector_store import VectorStore
 
 
 def main():
-    print("Nova AI - Production Lecture Ingestion")
+    print("Nova AI - Duplicate Ingestion Protection Test")
     print("=" * 60)
 
     vector_store = VectorStore(
@@ -34,9 +34,7 @@ def main():
             break
 
     if target_document is None:
-        print(
-            "Lecture 4 was not found."
-        )
+        print("Lecture 4 was not found.")
         return
 
     print(
@@ -45,22 +43,24 @@ def main():
     )
 
     print(
-        f"File: "
-        f"{target_document['file_path'].name}"
+        f"Already indexed: "
+        f"{target_document['already_indexed']}"
     )
 
     print(
-        f"Chunks before ingestion: "
+        f"Existing chunks: "
+        f"{vector_store.count_chunks_by_document(
+            target_document_id
+        )}"
+    )
+
+    print(
+        f"Total chunks before: "
         f"{vector_store.count_chunks()}"
     )
 
     print()
-    print(
-        "Starting vision ingestion..."
-    )
-    print(
-        "This may take several minutes."
-    )
+    print("Attempting ingestion...")
     print()
 
     result = (
@@ -69,37 +69,24 @@ def main():
         )
     )
 
-    print()
-    print("=" * 60)
-
     print(
         f"Success: "
         f"{result['success']}"
     )
 
     print(
-        f"Method: "
-        f"{result.get('method')}"
+        f"Skipped: "
+        f"{result.get('skipped')}"
     )
 
     print(
-        f"Pages: "
-        f"{result.get('page_count')}"
-    )
-
-    print(
-        f"Chunks created: "
-        f"{result.get('chunks_created', 0)}"
+        f"Existing chunks: "
+        f"{result.get('existing_chunks')}"
     )
 
     print(
         f"Chunks saved: "
         f"{result.get('chunks_saved', 0)}"
-    )
-
-    print(
-        f"Embedding failures: "
-        f"{result.get('embedding_failures', 0)}"
     )
 
     print(
@@ -110,7 +97,7 @@ def main():
     print()
 
     print(
-        f"Total chunks in nova.db: "
+        f"Total chunks after: "
         f"{vector_store.count_chunks()}"
     )
 

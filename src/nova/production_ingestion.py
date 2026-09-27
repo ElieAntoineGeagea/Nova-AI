@@ -16,7 +16,9 @@ class ProductionIngestion:
     ):
         self.vector_store = vector_store
 
-        self.course_manager = CourseManager()
+        self.course_manager = (
+            CourseManager()
+        )
 
         self.ingestion_manager = (
             IngestionManager(
@@ -89,7 +91,7 @@ class ProductionIngestion:
             )
 
         # -----------------------------
-        # Numbered course documents
+        # Numbered documents
         # -----------------------------
 
         type_names = {
@@ -182,6 +184,13 @@ class ProductionIngestion:
                     / document_id
                 )
 
+                already_indexed = (
+                    self.vector_store
+                    .document_exists(
+                        document_id
+                    )
+                )
+
                 documents.append(
                     {
                         "course_id": (
@@ -201,6 +210,9 @@ class ProductionIngestion:
                         "rendered_directory": (
                             rendered_directory
                         ),
+                        "already_indexed": (
+                            already_indexed
+                        ),
                     }
                 )
 
@@ -209,8 +221,51 @@ class ProductionIngestion:
     def ingest_document(
         self,
         document,
+        force=False,
     ):
-        return (
+        document_id = (
+            document[
+                "document_id"
+            ]
+        )
+
+        # -----------------------------
+        # Skip documents already indexed
+        # -----------------------------
+
+        if (
+            not force
+            and self.vector_store
+            .document_exists(
+                document_id
+            )
+        ):
+            existing_chunks = (
+                self.vector_store
+                .count_chunks_by_document(
+                    document_id
+                )
+            )
+
+            return {
+                "success": True,
+                "skipped": True,
+                "method": None,
+                "chunks_created": 0,
+                "chunks_embedded": 0,
+                "chunks_saved": 0,
+                "embedding_failures": 0,
+                "existing_chunks": (
+                    existing_chunks
+                ),
+                "error": None,
+            }
+
+        # -----------------------------
+        # Process new document
+        # -----------------------------
+
+        result = (
             self.ingestion_manager
             .ingest_pdf(
                 file_path=(
@@ -219,9 +274,7 @@ class ProductionIngestion:
                     ]
                 ),
                 document_id=(
-                    document[
-                        "document_id"
-                    ]
+                    document_id
                 ),
                 rendered_output_directory=(
                     document[
@@ -236,9 +289,14 @@ class ProductionIngestion:
             )
         )
 
+        result["skipped"] = False
+
+        return result
+
     def ingest_all(
         self,
         dry_run=False,
+        force=False,
     ):
         documents = (
             self.discover_documents()
@@ -255,12 +313,14 @@ class ProductionIngestion:
                     documents
                 ),
                 "documents_ingested": 0,
+                "documents_skipped": 0,
                 "documents_failed": 0,
                 "chunks_saved": 0,
                 "errors": [],
             }
 
         documents_ingested = 0
+        documents_skipped = 0
         documents_failed = 0
         total_chunks_saved = 0
         errors = []
@@ -268,9 +328,18 @@ class ProductionIngestion:
         for document in documents:
             result = (
                 self.ingest_document(
-                    document
+                    document,
+                    force=force,
                 )
             )
+
+            if result.get(
+                "skipped",
+                False,
+            ):
+                documents_skipped += 1
+
+                continue
 
             if result["success"]:
                 documents_ingested += 1
@@ -311,6 +380,9 @@ class ProductionIngestion:
             "documents": documents,
             "documents_ingested": (
                 documents_ingested
+            ),
+            "documents_skipped": (
+                documents_skipped
             ),
             "documents_failed": (
                 documents_failed

@@ -1482,3 +1482,37 @@ Results:
 - `nova.db` increased from 15 to 30 chunks
 
 This confirms that Nova's production ingestion pipeline works end-to-end for both text-based PDFs and image-based lecture PDFs without requiring a cloud AI API.
+
+### Duplicate Production Ingestion Protection
+
+Nova AI production ingestion now checks whether a document is already present in the permanent vector database before processing it.
+
+Added document-level VectorStore capabilities:
+
+- `get_chunks_by_document()`
+- `count_chunks_by_document()`
+- `document_exists()`
+
+The production ingestion pipeline now:
+
+1. discovers a university document
+2. checks its stable `document_id`
+3. checks whether chunks already exist in `nova.db`
+4. skips the document immediately if it is already indexed
+
+A `force=True` option remains available for intentional re-ingestion in the future.
+
+Tested with:
+
+`web-programming-lecture-04`
+
+Results:
+
+- document already indexed: true
+- existing chunks: 15
+- ingestion skipped successfully
+- 0 new chunks saved
+- database remained at 30 chunks
+- no vision-model processing was repeated
+
+This prevents unnecessary local vision processing and duplicate production ingestion.
