@@ -1,73 +1,37 @@
-from nova.app_config import NOVA_DATABASE_PATH
-from nova.production_ingestion import ProductionIngestion
-from nova.vector_store import VectorStore
+from nova.app_config import (
+    COURSES_ROOT,
+    RENDERED_ROOT,
+)
+from nova.document_processor import DocumentProcessor
 
 
 def main():
-    print("Nova AI - Duplicate Ingestion Protection Test")
+    print("Nova AI - Vision Progress Test")
     print("=" * 60)
 
-    vector_store = VectorStore(
-        NOVA_DATABASE_PATH
+    file_path = (
+        COURSES_ROOT
+        / "web-programming"
+        / "lectures"
+        / "04 - Layout with Flexbox.pdf"
     )
 
-    production_ingestion = ProductionIngestion(
-        vector_store
+    rendered_directory = (
+        RENDERED_ROOT
+        / "progress-test"
     )
 
-    documents = (
-        production_ingestion.discover_documents()
+    processor = DocumentProcessor()
+
+    result = processor.process_pdf(
+        file_path=file_path,
+        rendered_output_directory=(
+            rendered_directory
+        ),
+        max_pages=1,
     )
 
-    target_document_id = (
-        "web-programming-lecture-04"
-    )
-
-    target_document = None
-
-    for document in documents:
-        if (
-            document["document_id"]
-            == target_document_id
-        ):
-            target_document = document
-            break
-
-    if target_document is None:
-        print("Lecture 4 was not found.")
-        return
-
-    print(
-        f"Document: "
-        f"{target_document['document_id']}"
-    )
-
-    print(
-        f"Already indexed: "
-        f"{target_document['already_indexed']}"
-    )
-
-    print(
-        f"Existing chunks: "
-        f"{vector_store.count_chunks_by_document(
-            target_document_id
-        )}"
-    )
-
-    print(
-        f"Total chunks before: "
-        f"{vector_store.count_chunks()}"
-    )
-
-    print()
-    print("Attempting ingestion...")
-    print()
-
-    result = (
-        production_ingestion.ingest_document(
-            target_document
-        )
-    )
+    print("=" * 60)
 
     print(
         f"Success: "
@@ -75,30 +39,23 @@ def main():
     )
 
     print(
-        f"Skipped: "
-        f"{result.get('skipped')}"
+        f"Method: "
+        f"{result['method']}"
     )
 
     print(
-        f"Existing chunks: "
-        f"{result.get('existing_chunks')}"
+        f"PDF page count: "
+        f"{result['page_count']}"
     )
 
     print(
-        f"Chunks saved: "
-        f"{result.get('chunks_saved', 0)}"
+        f"Pages processed in test: "
+        f"{len(result['pages'])}"
     )
 
     print(
         f"Error: "
-        f"{result.get('error')}"
-    )
-
-    print()
-
-    print(
-        f"Total chunks after: "
-        f"{vector_store.count_chunks()}"
+        f"{result['error']}"
     )
 
 

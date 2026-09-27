@@ -1516,3 +1516,38 @@ Results:
 - no vision-model processing was repeated
 
 This prevents unnecessary local vision processing and duplicate production ingestion.
+
+### Vision Ingestion Progress Reporting
+
+Improved the image-based PDF processing workflow so long local vision ingestion jobs provide visible progress.
+
+The Document Processor now reports:
+
+- when a text layer is unavailable
+- when PDF rendering begins
+- total number of pages to process
+- current page number
+- successful page completion
+- page-level processing errors
+- completion of the full vision stage
+
+Example progress:
+
+`Processing page 1/18...`
+
+`Page 1 completed.`
+
+This prevents long local Ollama vision processing jobs from appearing frozen.
+
+The progress system was tested on one page of:
+
+`04 - Layout with Flexbox.pdf`
+
+Results:
+
+- vision fallback detected correctly
+- PDF page count: 18
+- 1 page processed for the test
+- page progress displayed correctly
+- vision processing completed successfully
+- no production database changes were made during the test
