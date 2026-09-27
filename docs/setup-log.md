@@ -1258,3 +1258,46 @@ Results:
 - no unverified answers
 - no unsupported outside facts
 - all three exam sections populated successfully
+
+### Complete Nova V1 Orchestrator
+
+Connected the Mock Exam Agent to the Nova Orchestrator.
+
+Nova AI now supports five complete routed workflows:
+
+- `course_qa`
+  → Nova RAG Service
+
+- `homework`
+  → Homework Agent
+
+- `summary`
+  → Summarizer Agent
+
+- `qcm`
+  → QCM Agent
+
+- `mock_exam`
+  → Mock Exam Agent
+
+Final orchestration test:
+
+`Create a mock exam for Web Programming.`
+
+Results:
+
+- intent detected as `mock_exam`
+- confidence: 1.0
+- course detected as `web-programming`
+- Mock Exam Agent executed automatically
+- 5 grounded Multiple Choice questions generated
+- 4 grounded Short Answer questions generated
+- 3 grounded Applied Questions generated
+- 12 total questions
+- no unverified answers
+- no unsupported outside facts
+- source citations preserved
+
+This completes the first full Nova AI V1 agent-routing architecture.
+
+A natural student request can now enter through a single Nova Orchestrator and automatically reach the appropriate specialist system.

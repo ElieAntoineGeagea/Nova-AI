@@ -3,6 +3,7 @@ import json
 from ollama import chat
 
 from .homework_agent import HomeworkAgent
+from .mock_exam_agent import MockExamAgent
 from .qcm_agent import QCMAgent
 from .rag_service import RAGService
 from .summarizer_agent import SummarizerAgent
@@ -29,6 +30,10 @@ class NovaOrchestrator:
         )
 
         self.qcm_agent = QCMAgent(
+            vector_store
+        )
+
+        self.mock_exam_agent = MockExamAgent(
             vector_store
         )
 
@@ -180,10 +185,6 @@ Rules:
 
         intent = intent_result["intent"]
 
-        # -----------------------------
-        # Normal course question
-        # -----------------------------
-
         if intent == "course_qa":
             result = self.rag_service.ask(
                 query=query,
@@ -198,10 +199,6 @@ Rules:
                 "error": result["error"],
             }
 
-        # -----------------------------
-        # Homework request
-        # -----------------------------
-
         if intent == "homework":
             result = self.homework_agent.help(
                 query=query,
@@ -215,10 +212,6 @@ Rules:
                 "result": result,
                 "error": result["error"],
             }
-
-        # -----------------------------
-        # Summary request
-        # -----------------------------
 
         if intent == "summary":
             result = (
@@ -236,10 +229,6 @@ Rules:
                 "error": result["error"],
             }
 
-        # -----------------------------
-        # QCM request
-        # -----------------------------
-
         if intent == "qcm":
             result = self.qcm_agent.generate(
                 query=query,
@@ -254,14 +243,29 @@ Rules:
                 "error": result["error"],
             }
 
-        # -----------------------------
-        # Mock Exam Agent not built yet
-        # -----------------------------
+        if intent == "mock_exam":
+            result = (
+                self.mock_exam_agent.generate(
+                    query=query,
+                    course_id=course_id,
+                )
+            )
+
+            return {
+                "success": result["success"],
+                "intent": intent,
+                "intent_details": intent_result,
+                "result": result,
+                "error": result["error"],
+            }
 
         return {
-            "success": True,
+            "success": False,
             "intent": intent,
             "intent_details": intent_result,
             "result": None,
-            "error": None,
+            "error": (
+                "No handler is available "
+                "for this intent"
+            ),
         }

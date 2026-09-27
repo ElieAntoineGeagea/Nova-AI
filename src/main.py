@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from nova.mock_exam_agent import MockExamAgent
+from nova.orchestrator import NovaOrchestrator
 from nova.vector_store import VectorStore
 
 
@@ -20,7 +20,7 @@ def main():
         database_path
     )
 
-    mock_exam_agent = MockExamAgent(
+    orchestrator = NovaOrchestrator(
         vector_store
     )
 
@@ -29,12 +29,14 @@ def main():
         "for Web Programming."
     )
 
-    result = mock_exam_agent.generate(
+    result = orchestrator.handle(
         query=query
     )
 
-    print("Nova AI - Mock Exam Agent Test")
-    print("=" * 55)
+    print(
+        "Nova AI - Orchestrator Mock Exam Test"
+    )
+    print("=" * 60)
 
     print(f"Request: {query}")
     print()
@@ -45,8 +47,8 @@ def main():
     )
 
     print(
-        f"Course: "
-        f"{result['course_id']}"
+        f"Intent: "
+        f"{result['intent']}"
     )
 
     print(
@@ -56,21 +58,57 @@ def main():
 
     print()
 
-    if result["exam"]:
-        print("Mock Exam:")
-        print(result["exam"])
+    intent_details = result.get(
+        "intent_details"
+    )
 
-    print()
-    print("Sources:")
-    print("-" * 55)
+    if intent_details:
+        print("Intent Routing:")
 
-    for source in result["sources"]:
         print(
-            f"{source['source']} | "
-            f"{source['document_id']} | "
-            f"Page {source['page_number']} | "
-            f"{source['chunk_id']}"
+            f"Confidence: "
+            f"{intent_details['confidence']}"
         )
+
+        print(
+            f"Reason: "
+            f"{intent_details['reason']}"
+        )
+
+        print()
+
+    agent_result = result.get(
+        "result"
+    )
+
+    if agent_result:
+        print(
+            f"Course: "
+            f"{agent_result['course_id']}"
+        )
+
+        print()
+
+        if agent_result.get("exam"):
+            print("Mock Exam:")
+            print(
+                agent_result["exam"]
+            )
+
+        print()
+        print("Sources:")
+        print("-" * 60)
+
+        for source in agent_result.get(
+            "sources",
+            [],
+        ):
+            print(
+                f"{source['source']} | "
+                f"{source['document_id']} | "
+                f"Page {source['page_number']} | "
+                f"{source['chunk_id']}"
+            )
 
 
 if __name__ == "__main__":
