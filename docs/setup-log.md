@@ -1331,3 +1331,44 @@ Initial status:
 The `data/processed` directory remains excluded from Git, so the local database and indexed university material are not pushed to GitHub.
 
 From this milestone onward, Nova V1 will use `nova.db` as its main local knowledge database.
+
+### Production Course Ingestion
+
+Created:
+
+`src/nova/production_ingestion.py`
+
+Nova AI now has a production ingestion service that can automatically scan the real university course folders and prepare documents for ingestion into the permanent Nova database.
+
+The ingestion workflow can:
+
+- scan all active course folders under `data/raw/courses`
+- recursively discover PDF course material
+- determine the course ID
+- identify document types
+- generate stable document IDs
+- create dedicated rendered-page directories
+- pass documents through the existing ingestion pipeline
+- store processed chunks in the permanent vector database
+- perform a dry run before processing documents
+
+Stable document IDs follow patterns such as:
+
+- `web-programming-lecture-04`
+- `web-programming-assignment-02`
+- `web-programming-syllabus`
+
+A production dry run was completed successfully.
+
+Results:
+
+- 9 PDFs discovered
+- 6 lectures
+- 2 assignments
+- 1 syllabus
+- all documents assigned to `web-programming`
+- stable document IDs generated successfully
+- no documents processed during the dry run
+- permanent `nova.db` remained at 0 chunks
+
+The production ingestion discovery layer is ready for real indexing.
