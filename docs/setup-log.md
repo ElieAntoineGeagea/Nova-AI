@@ -1301,3 +1301,33 @@ Results:
 This completes the first full Nova AI V1 agent-routing architecture.
 
 A natural student request can now enter through a single Nova Orchestrator and automatically reach the appropriate specialist system.
+
+### Permanent Nova V1 Database
+
+Created:
+
+`src/nova/app_config.py`
+
+Nova AI now has a centralized application configuration for important project paths.
+
+The permanent V1 database is:
+
+`data/processed/nova.db`
+
+This replaces temporary development databases such as:
+
+- `nova_course_test.db`
+- `nova_ingestion_test.db`
+
+The permanent database was initialized successfully through the existing `VectorStore`.
+
+Initial status:
+
+- database created successfully
+- chunk table initialized
+- course-aware schema available
+- 0 chunks stored before production ingestion
+
+The `data/processed` directory remains excluded from Git, so the local database and indexed university material are not pushed to GitHub.
+
+From this milestone onward, Nova V1 will use `nova.db` as its main local knowledge database.

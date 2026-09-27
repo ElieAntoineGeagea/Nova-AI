@@ -1,114 +1,35 @@
-from pathlib import Path
-
-from nova.orchestrator import NovaOrchestrator
+from nova.app_config import NOVA_DATABASE_PATH
 from nova.vector_store import VectorStore
 
 
 def main():
-    project_root = (
-        Path(__file__).resolve().parent.parent
-    )
+    print("Nova AI - Main Database Setup")
+    print("=" * 50)
 
-    database_path = (
-        project_root
-        / "data"
-        / "processed"
-        / "nova_course_test.db"
+    print(
+        f"Database path: "
+        f"{NOVA_DATABASE_PATH}"
     )
 
     vector_store = VectorStore(
-        database_path
+        NOVA_DATABASE_PATH
     )
 
-    orchestrator = NovaOrchestrator(
-        vector_store
-    )
-
-    query = (
-        "Create a mock exam "
-        "for Web Programming."
-    )
-
-    result = orchestrator.handle(
-        query=query
-    )
-
-    print(
-        "Nova AI - Orchestrator Mock Exam Test"
-    )
-    print("=" * 60)
-
-    print(f"Request: {query}")
-    print()
-
-    print(
-        f"Success: "
-        f"{result['success']}"
-    )
-
-    print(
-        f"Intent: "
-        f"{result['intent']}"
-    )
-
-    print(
-        f"Error: "
-        f"{result['error']}"
+    chunk_count = (
+        vector_store.count_chunks()
     )
 
     print()
-
-    intent_details = result.get(
-        "intent_details"
+    print("Database initialized successfully.")
+    print(
+        f"Chunks currently stored: "
+        f"{chunk_count}"
     )
 
-    if intent_details:
-        print("Intent Routing:")
-
-        print(
-            f"Confidence: "
-            f"{intent_details['confidence']}"
-        )
-
-        print(
-            f"Reason: "
-            f"{intent_details['reason']}"
-        )
-
-        print()
-
-    agent_result = result.get(
-        "result"
+    print()
+    print(
+        "Nova AI permanent database is ready."
     )
-
-    if agent_result:
-        print(
-            f"Course: "
-            f"{agent_result['course_id']}"
-        )
-
-        print()
-
-        if agent_result.get("exam"):
-            print("Mock Exam:")
-            print(
-                agent_result["exam"]
-            )
-
-        print()
-        print("Sources:")
-        print("-" * 60)
-
-        for source in agent_result.get(
-            "sources",
-            [],
-        ):
-            print(
-                f"{source['source']} | "
-                f"{source['document_id']} | "
-                f"Page {source['page_number']} | "
-                f"{source['chunk_id']}"
-            )
 
 
 if __name__ == "__main__":
