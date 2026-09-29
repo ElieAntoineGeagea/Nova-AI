@@ -1551,3 +1551,44 @@ Results:
 - page progress displayed correctly
 - vision processing completed successfully
 - no production database changes were made during the test
+
+### Full Web Programming Production Ingestion
+
+Completed production indexing of the remaining Web Programming lecture material.
+
+Documents processed:
+
+- `web-programming-lecture-01`
+- `web-programming-lecture-02`
+- `web-programming-lecture-03`
+- `web-programming-lecture-05`
+- `web-programming-lecture-06`
+
+Lecture 4 had already been indexed previously.
+
+Results:
+
+- 5 lectures completed
+- 0 lectures skipped
+- 0 lectures failed
+- 81 new chunks saved
+- permanent `nova.db` increased to 111 total chunks
+
+Web Programming is now fully represented in the production database with:
+
+- 6 lectures
+- 2 assignments
+- 1 syllabus
+
+The image-based lecture PDFs were processed locally through:
+
+PDF rendering
+→ Qwen2.5-VL vision extraction
+→ structured page content
+→ chunking
+→ local embeddings
+→ permanent vector storage
+
+No cloud AI API was required.
+
+The Web Programming course is now ready for production RAG, homework assistance, summaries, QCM generation, and mock exams using the permanent Nova database.
