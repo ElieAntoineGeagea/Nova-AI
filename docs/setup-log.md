@@ -1680,3 +1680,40 @@ Browser
 → permanent nova.db
 → grounded response
 → displayed sources
+
+### Fast Intent Routing
+
+Optimized Nova AI request routing to reduce unnecessary local LLM calls.
+
+Previously, every request was sent to Qwen2.5-VL to classify its intent before the appropriate Nova agent could run.
+
+The Orchestrator now performs deterministic Python-based routing first.
+
+Fast routing currently detects:
+
+- normal course questions
+- homework requests
+- summaries
+- QCM / MCQ / quiz requests
+- mock exam requests
+
+The local LLM is now used for intent classification only when a request is ambiguous and cannot be classified confidently with deterministic rules.
+
+For explicit course names, the existing Course Router also performs Python-based course detection without invoking the LLM.
+
+Example production request:
+
+`What is Flexbox according to Lecture 4 in Web Programming?`
+
+Optimized path:
+
+User request
+→ Python intent detection
+→ Python course detection
+→ Python Lecture 4 targeting
+→ permanent vector database
+→ grounded answer generation
+
+The same Streamlit query was tested before and after the optimization and became noticeably faster.
+
+This reduces unnecessary local CPU inference while preserving an LLM fallback for ambiguous requests.
