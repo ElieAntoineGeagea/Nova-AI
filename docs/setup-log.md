@@ -1592,3 +1592,41 @@ PDF rendering
 No cloud AI API was required.
 
 The Web Programming course is now ready for production RAG, homework assistance, summaries, QCM generation, and mock exams using the permanent Nova database.
+
+### End-to-End Production Lecture RAG Test
+
+Completed an end-to-end production test using the fully indexed Web Programming course in the permanent Nova database.
+
+Test query:
+
+`What is Flexbox according to Lecture 4 in Web Programming?`
+
+Production state:
+
+- database: `data/processed/nova.db`
+- total indexed chunks: 111
+- course: `web-programming`
+- explicit document target: `web-programming-lecture-04`
+
+Results:
+
+- Orchestrator executed successfully
+- intent detected as `course_qa`
+- course detected as `web-programming`
+- Lecture 4 targeting worked correctly
+- only Lecture 4 chunks were supplied as evidence
+- no assignments, syllabus, or other lectures contaminated retrieval
+- grounded answer generated successfully
+- source citations preserved
+
+The successful test confirms the complete production path:
+
+User request
+→ Nova Orchestrator
+→ Course Router
+→ explicit document targeting
+→ permanent `nova.db`
+→ vision-extracted lecture knowledge
+→ grounded answer with citations
+
+Nova AI can now answer questions from real image-based university lecture material through the production RAG stack.

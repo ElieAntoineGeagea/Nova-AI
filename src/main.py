@@ -1,222 +1,120 @@
 from nova.app_config import NOVA_DATABASE_PATH
-from nova.production_ingestion import ProductionIngestion
+from nova.orchestrator import NovaOrchestrator
 from nova.vector_store import VectorStore
 
 
 def main():
-    print("Nova AI - Remaining Lecture Ingestion")
+    print("Nova AI - Production Lecture Test")
     print("=" * 60)
 
     vector_store = VectorStore(
         NOVA_DATABASE_PATH
     )
 
-    production_ingestion = ProductionIngestion(
+    print(
+        f"Database: "
+        f"{NOVA_DATABASE_PATH}"
+    )
+
+    print(
+        f"Total chunks: "
+        f"{vector_store.count_chunks()}"
+    )
+
+    print()
+
+    orchestrator = NovaOrchestrator(
         vector_store
     )
 
-    documents = (
-        production_ingestion.discover_documents()
+    query = (
+        "What is Flexbox according to "
+        "Lecture 4 in Web Programming?"
     )
 
-    target_document_ids = {
-        "web-programming-lecture-01",
-        "web-programming-lecture-02",
-        "web-programming-lecture-03",
-        "web-programming-lecture-05",
-        "web-programming-lecture-06",
-    }
-
-    target_documents = [
-        document
-        for document in documents
-        if document["document_id"]
-        in target_document_ids
-    ]
-
-    target_documents.sort(
-        key=lambda document: (
-            document["document_id"]
-        )
+    result = orchestrator.handle(
+        query=query
     )
 
     print(
-        f"Lectures selected: "
-        f"{len(target_documents)}"
-    )
-
-    print(
-        f"Chunks before run: "
-        f"{vector_store.count_chunks()}"
+        f"Question: "
+        f"{query}"
     )
 
     print()
 
-    for document in target_documents:
-        status = (
-            "already indexed"
-            if document[
-                "already_indexed"
-            ]
-            else "pending"
+    print(
+        f"Success: "
+        f"{result['success']}"
+    )
+
+    print(
+        f"Intent: "
+        f"{result['intent']}"
+    )
+
+    print(
+        f"Error: "
+        f"{result['error']}"
+    )
+
+    print()
+
+    intent_details = result.get(
+        "intent_details"
+    )
+
+    if intent_details:
+        print("Intent Routing:")
+
+        print(
+            f"Confidence: "
+            f"{intent_details['confidence']}"
         )
 
         print(
-            f"{document['document_id']} "
-            f"→ {status}"
+            f"Reason: "
+            f"{intent_details['reason']}"
         )
 
-    print()
-    print("=" * 60)
-
-    completed = 0
-    skipped = 0
-    failed = 0
-    chunks_saved = 0
-
-    for number, document in enumerate(
-        target_documents,
-        start=1,
-    ):
         print()
+
+    agent_result = result.get(
+        "result"
+    )
+
+    if agent_result:
         print(
-            f"LECTURE {number}/"
-            f"{len(target_documents)}"
+            f"Course: "
+            f"{agent_result.get('course_id')}"
         )
 
+        print()
+
+        if agent_result.get(
+            "answer"
+        ):
+            print("Answer:")
+
+            print(
+                agent_result["answer"]
+            )
+
+            print()
+
+        print("Sources:")
         print("-" * 60)
 
-        print(
-            f"Document: "
-            f"{document['document_id']}"
-        )
-
-        print(
-            f"File: "
-            f"{document['file_path'].name}"
-        )
-
-        print()
-
-        result = (
-            production_ingestion
-            .ingest_document(
-                document
-            )
-        )
-
-        if result.get(
-            "skipped",
-            False,
+        for source in agent_result.get(
+            "sources",
+            [],
         ):
-            skipped += 1
-
             print(
-                "Status: SKIPPED"
+                f"{source['source']} | "
+                f"{source['document_id']} | "
+                f"Page {source['page_number']} | "
+                f"{source['chunk_id']}"
             )
-
-            print(
-                f"Existing chunks: "
-                f"{result.get(
-                    'existing_chunks',
-                    0
-                )}"
-            )
-
-            continue
-
-        if result[
-            "success"
-        ]:
-            completed += 1
-
-            saved = result.get(
-                "chunks_saved",
-                0,
-            )
-
-            chunks_saved += saved
-
-            print()
-            print(
-                "Status: COMPLETED"
-            )
-
-            print(
-                f"Method: "
-                f"{result.get('method')}"
-            )
-
-            print(
-                f"Chunks created: "
-                f"{result.get(
-                    'chunks_created',
-                    0
-                )}"
-            )
-
-            print(
-                f"Chunks saved: "
-                f"{saved}"
-            )
-
-            print(
-                f"Embedding failures: "
-                f"{result.get(
-                    'embedding_failures',
-                    0
-                )}"
-            )
-
-        else:
-            failed += 1
-
-            print()
-            print(
-                "Status: FAILED"
-            )
-
-            print(
-                f"Error: "
-                f"{result.get('error')}"
-            )
-
-        print()
-        print(
-            f"Current nova.db chunks: "
-            f"{vector_store.count_chunks()}"
-        )
-
-        print("=" * 60)
-
-    print()
-    print("FINAL INGESTION SUMMARY")
-    print("=" * 60)
-
-    print(
-        f"Lectures completed: "
-        f"{completed}"
-    )
-
-    print(
-        f"Lectures skipped: "
-        f"{skipped}"
-    )
-
-    print(
-        f"Lectures failed: "
-        f"{failed}"
-    )
-
-    print(
-        f"New chunks saved: "
-        f"{chunks_saved}"
-    )
-
-    print(
-        f"Total chunks in nova.db: "
-        f"{vector_store.count_chunks()}"
-    )
 
 
 if __name__ == "__main__":
