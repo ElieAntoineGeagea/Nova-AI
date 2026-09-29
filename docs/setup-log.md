@@ -1630,3 +1630,53 @@ User request
 → grounded answer with citations
 
 Nova AI can now answer questions from real image-based university lecture material through the production RAG stack.
+
+### First Nova AI Streamlit Interface
+
+Created:
+
+`src/app.py`
+
+Nova AI now has its first interactive Streamlit application.
+
+The interface includes:
+
+- conversational chat input
+- persistent session conversation history
+- automatic course detection
+- optional manual course selection
+- access to the permanent `nova.db`
+- indexed chunk count
+- course Q&A
+- homework assistance
+- summaries
+- QCM generation
+- mock exam generation
+- expandable source citations
+- conversation reset
+
+The first production UI test used:
+
+`What is Flexbox according to Lecture 4 in Web Programming?`
+
+Results:
+
+- Streamlit launched successfully
+- permanent production database loaded
+- 111 indexed chunks available
+- intent detected as `course_qa`
+- Web Programming detected correctly
+- Lecture 4 targeted correctly
+- grounded Flexbox answer generated
+- source citations displayed successfully
+
+This confirms the complete Nova V1 application path:
+
+Browser
+→ Streamlit UI
+→ Nova Orchestrator
+→ course routing
+→ production RAG
+→ permanent nova.db
+→ grounded response
+→ displayed sources
