@@ -1717,3 +1717,45 @@ User request
 The same Streamlit query was tested before and after the optimization and became noticeably faster.
 
 This reduces unnecessary local CPU inference while preserving an LLM fallback for ambiguous requests.
+
+### Targeted Semantic Document Retrieval
+
+Optimized Nova AI's explicit document retrieval workflow.
+
+Previously, when a question explicitly referenced a document such as:
+
+`Lecture 4`
+
+Nova correctly restricted retrieval to that document, but then sent every indexed chunk from the document to the answer model.
+
+For Web Programming Lecture 4 this meant:
+
+- 15 available lecture chunks
+- all 15 chunks sent to Qwen
+- 15 sources displayed in the UI
+
+The RAG Service now performs semantic ranking inside the explicitly targeted document.
+
+Updated workflow:
+
+Explicit document detection
+→ restrict to the requested document
+→ semantic similarity ranking within that document
+→ select the 5 most relevant chunks
+→ grounded answer generation
+
+Tested with:
+
+`What is Flexbox according to Lecture 4 in Web Programming?`
+
+Results:
+
+- course: `web-programming`
+- target document: `web-programming-lecture-04`
+- 15 Lecture 4 chunks available
+- 5 most relevant chunks selected
+- answer remained grounded in Lecture 4
+- Streamlit source panel reduced from 15 sources to 5
+- response latency improved
+
+This preserves strict document isolation while reducing unnecessary LLM context and improving Nova's response speed.

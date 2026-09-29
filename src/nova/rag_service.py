@@ -140,9 +140,11 @@ class RAGService:
                     "retrieval": None,
                     "answer": None,
                     "sources": [],
-                    "error": routing_result[
-                        "error"
-                    ],
+                    "error": (
+                        routing_result[
+                            "error"
+                        ]
+                    ),
                 }
 
             selected_course_id = (
@@ -217,16 +219,77 @@ class RAGService:
                     ),
                 }
 
+            # --------------------------------
+            # Instead of sending the entire
+            # document to the answer model,
+            # rank chunks from this document
+            # semantically.
+            # --------------------------------
+
+            document_top_k = max(
+                top_k,
+                5,
+            )
+
+            semantic_result = (
+                self.retrieval_manager.search(
+                    query=query,
+                    embedded_chunks=(
+                        target_chunks
+                    ),
+                    top_k=(
+                        document_top_k
+                    ),
+                )
+            )
+
+            if not semantic_result[
+                "success"
+            ]:
+                return {
+                    "success": False,
+                    "course_id": (
+                        selected_course_id
+                    ),
+                    "routing": (
+                        routing_result
+                    ),
+                    "retrieval": (
+                        semantic_result
+                    ),
+                    "answer": None,
+                    "sources": [],
+                    "error": (
+                        semantic_result[
+                            "error"
+                        ]
+                    ),
+                }
+
             retrieval_result = {
                 "success": True,
                 "results": (
-                    target_chunks
+                    semantic_result[
+                        "results"
+                    ]
                 ),
                 "method": (
-                    "document_target"
+                    "document_semantic"
                 ),
                 "target": (
                     target_fragment
+                ),
+                "available_chunks": (
+                    len(
+                        target_chunks
+                    )
+                ),
+                "selected_chunks": (
+                    len(
+                        semantic_result[
+                            "results"
+                        ]
+                    )
                 ),
                 "error": None,
             }
@@ -275,7 +338,8 @@ class RAGService:
                 }
 
         # -----------------------------
-        # Step 4: Generate grounded answer
+        # Step 4:
+        # Generate grounded answer
         # -----------------------------
 
         answer_result = (
