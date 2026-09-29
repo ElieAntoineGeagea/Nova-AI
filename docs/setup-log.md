@@ -1759,3 +1759,46 @@ Results:
 - response latency improved
 
 This preserves strict document isolation while reducing unnecessary LLM context and improving Nova's response speed.
+
+### Explicit Homework Assignment Targeting
+
+Improved Nova AI's Homework Agent so explicit assignment requests are isolated to the requested assignment document.
+
+Previously, a request such as:
+
+`Help me solve Assignment 2 in Web Programming.`
+
+performed semantic retrieval across the entire Web Programming course.
+
+This could retrieve unrelated course chunks and omit important assignment requirements, especially submission instructions.
+
+The Homework Agent now:
+
+- detects explicit assignment references such as `Assignment 2`
+- maps them to the corresponding indexed assignment document
+- loads all chunks from that assignment
+- excludes unrelated assignments and lectures
+- preserves all technical and submission requirements
+- continues to verify requirement evidence against retrieved source text
+
+Production UI test:
+
+`Help me solve Assignment 2 in Web Programming.`
+
+Results:
+
+- intent: `homework`
+- course: `web-programming`
+- Assignment 2 targeted correctly
+- 3 Assignment 2 chunks loaded
+- CSS Grid requirement preserved
+- Flexbox requirement preserved
+- mobile-first requirement preserved
+- media query requirement preserved
+- design-system requirement preserved
+- 320px–1440px layout requirement preserved
+- GitHub repository link requirement preserved
+- zipped project folder requirement preserved
+- mobile and desktop screenshot requirement preserved
+
+The Homework Agent now keeps explicit assignment requests isolated and complete.
