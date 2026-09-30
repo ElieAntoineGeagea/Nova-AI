@@ -16,7 +16,10 @@ class SummarizerAgent:
         self.vector_store = vector_store
         self.course_router = CourseRouter()
 
-    def _normalize_text(self, text):
+    def _normalize_text(
+        self,
+        text,
+    ):
         text = text.lower()
 
         text = text.replace("–", "-")
@@ -30,6 +33,99 @@ class SummarizerAgent:
         )
 
         return text.strip()
+
+    def _word_set(
+        self,
+        text,
+    ):
+        normalized = self._normalize_text(
+            text
+        )
+
+        words = re.findall(
+            r"[a-z0-9]+",
+            normalized,
+        )
+
+        ignored_words = {
+            "a",
+            "an",
+            "and",
+            "are",
+            "as",
+            "at",
+            "be",
+            "by",
+            "for",
+            "from",
+            "in",
+            "is",
+            "it",
+            "of",
+            "on",
+            "or",
+            "that",
+            "the",
+            "this",
+            "to",
+            "used",
+            "using",
+            "with",
+        }
+
+        return {
+            word
+            for word in words
+            if word not in ignored_words
+        }
+
+    def _is_duplicate_point(
+        self,
+        text,
+        accepted_points,
+    ):
+        new_words = self._word_set(
+            text
+        )
+
+        if not new_words:
+            return True
+
+        for existing_text in accepted_points:
+            existing_words = (
+                self._word_set(
+                    existing_text
+                )
+            )
+
+            if not existing_words:
+                continue
+
+            common_words = (
+                new_words
+                & existing_words
+            )
+
+            smaller_size = min(
+                len(new_words),
+                len(existing_words),
+            )
+
+            if smaller_size == 0:
+                continue
+
+            overlap = (
+                len(common_words)
+                / smaller_size
+            )
+
+            # Only remove extremely similar
+            # points. Distinct concepts that
+            # share vocabulary are preserved.
+            if overlap >= 0.92:
+                return True
+
+        return False
 
     def _find_source_for_evidence(
         self,
@@ -48,7 +144,10 @@ class SummarizerAgent:
         if not normalized_evidence:
             return None
 
-        # First try exact normalized matching.
+        # --------------------------------
+        # Exact normalized match
+        # --------------------------------
+
         for source_label, content in (
             source_contents.items()
         ):
@@ -64,7 +163,10 @@ class SummarizerAgent:
             ):
                 return source_label
 
-        # Fallback: strong word overlap.
+        # --------------------------------
+        # Strong word-overlap fallback
+        # --------------------------------
+
         evidence_words = set(
             re.findall(
                 r"[a-z0-9]+",
@@ -131,12 +233,15 @@ class SummarizerAgent:
             )
 
             target = (
-                f"lecture-{lecture_number:02d}"
+                f"lecture-"
+                f"{lecture_number:02d}"
             )
 
             for chunk in chunks:
                 document_id = (
-                    chunk["document_id"]
+                    chunk[
+                        "document_id"
+                    ]
                 )
 
                 if (
@@ -162,7 +267,9 @@ class SummarizerAgent:
 
             for chunk in chunks:
                 document_id = (
-                    chunk["document_id"]
+                    chunk[
+                        "document_id"
+                    ]
                 )
 
                 if (
@@ -178,11 +285,14 @@ class SummarizerAgent:
         query,
         course_id=None,
     ):
-        selected_course_id = course_id
+        selected_course_id = (
+            course_id
+        )
 
-        # -----------------------------
-        # Step 1: Determine course
-        # -----------------------------
+        # --------------------------------
+        # Step 1:
+        # Determine course
+        # --------------------------------
 
         if selected_course_id is None:
             routing_result = (
@@ -191,20 +301,26 @@ class SummarizerAgent:
                 )
             )
 
-            if not routing_result["success"]:
+            if not routing_result[
+                "success"
+            ]:
                 return {
                     "success": False,
                     "course_id": None,
                     "document_id": None,
                     "summary": None,
                     "sources": [],
-                    "error": routing_result[
-                        "error"
-                    ],
+                    "error": (
+                        routing_result[
+                            "error"
+                        ]
+                    ),
                 }
 
             selected_course_id = (
-                routing_result["course_id"]
+                routing_result[
+                    "course_id"
+                ]
             )
 
             if selected_course_id is None:
@@ -220,9 +336,10 @@ class SummarizerAgent:
                     ),
                 }
 
-        # -----------------------------
-        # Step 2: Get course chunks
-        # -----------------------------
+        # --------------------------------
+        # Step 2:
+        # Load course chunks
+        # --------------------------------
 
         course_chunks = (
             self.vector_store
@@ -241,14 +358,15 @@ class SummarizerAgent:
                 "summary": None,
                 "sources": [],
                 "error": (
-                    "No indexed material found "
-                    "for this course"
+                    "No indexed material "
+                    "found for this course"
                 ),
             }
 
-        # -----------------------------
-        # Step 3: Identify document
-        # -----------------------------
+        # --------------------------------
+        # Step 3:
+        # Identify document
+        # --------------------------------
 
         document_id = (
             self._find_target_document(
@@ -267,15 +385,17 @@ class SummarizerAgent:
                 "summary": None,
                 "sources": [],
                 "error": (
-                    "Could not identify the "
-                    "document to summarize"
+                    "Could not identify "
+                    "the document to summarize"
                 ),
             }
 
         document_chunks = [
             chunk
             for chunk in course_chunks
-            if chunk["document_id"]
+            if chunk[
+                "document_id"
+            ]
             == document_id
         ]
 
@@ -290,9 +410,10 @@ class SummarizerAgent:
             )
         )
 
-        # -----------------------------
-        # Step 4: Build context
-        # -----------------------------
+        # --------------------------------
+        # Step 4:
+        # Build complete document context
+        # --------------------------------
 
         context_parts = []
         sources = []
@@ -308,14 +429,18 @@ class SummarizerAgent:
 
             source_contents[
                 source_label
-            ] = chunk["text"]
+            ] = chunk[
+                "text"
+            ]
 
             context_parts.append(
-                f"[{source_label}]\n"
-                f"Page: "
-                f"{chunk['page_number']}\n"
-                f"Content:\n"
-                f"{chunk['text']}"
+                (
+                    f"[{source_label}]\n"
+                    f"Page: "
+                    f"{chunk['page_number']}\n"
+                    f"Content:\n"
+                    f"{chunk['text']}"
+                )
             )
 
             sources.append(
@@ -345,19 +470,22 @@ class SummarizerAgent:
             context_parts
         )
 
-        # -----------------------------
-        # Step 5: First summary pass
-        # -----------------------------
+        # --------------------------------
+        # Step 5:
+        # ONE model call
+        # --------------------------------
 
         prompt = f"""
 You are the Summarizer Agent for Nova AI.
 
-Summarize the ENTIRE university document using
-ONLY the provided material.
+Create a complete but concise study summary of
+the ENTIRE university document.
+
+Use ONLY the supplied document.
 
 Return valid JSON only.
 
-Use exactly this structure:
+Use exactly:
 
 {{
     "title": "",
@@ -377,22 +505,34 @@ Rules:
 
 - Do not use outside knowledge.
 - Do not invent information.
-- Cover the whole document, not only the first page.
-- Preserve important information from every section.
-- If the document contains requirements, include them.
-- If the document contains technical specifications,
+- Read the entire document.
+- Cover material from the beginning, middle,
+  and end of the document.
+- The overview must state the main foundational
+  idea of the document.
+- Preserve important definitions.
+- Preserve important terminology.
+- Preserve important components or relationships.
+- Preserve important properties and behavior.
+- Preserve important implementation details.
+- Preserve important examples when useful.
+- Preserve important edge cases.
+- If the document contains requirements,
   include them.
-- If the document contains submission instructions,
+- If it contains submission instructions,
   include them.
-- If the document contains a grading rubric or grading
-  criteria, include the important grading information.
-- Avoid repeating the same point.
-- Keep explanations clear and concise.
-- Every summary point must contain supporting evidence.
-- Evidence must copy a short phrase from the supplied
-  document as closely as possible.
+- If it contains grading information,
+  include it.
+- Do not repeat the same concept twice.
+- Do not make the summary excessively short.
+- Aim for roughly 8 to 10 DISTINCT study points
+  when the material supports that many.
+- Every overview and point must contain evidence.
+- Evidence must copy a short phrase from the
+  supplied document as closely as possible.
 - Do not write source labels.
-- Python will determine citations from the evidence.
+- Python will verify every statement and attach
+  citations afterward.
 
 DOCUMENT MATERIAL:
 
@@ -423,10 +563,13 @@ STUDENT REQUEST:
                 response.message.content
             )
 
-            title = data.get(
-                "title",
-                "",
-            ).strip()
+            title = (
+                data.get(
+                    "title",
+                    "",
+                )
+                .strip()
+            )
 
             overview = data.get(
                 "overview",
@@ -437,30 +580,38 @@ STUDENT REQUEST:
                 overview.get(
                     "text",
                     "",
-                ).strip()
+                )
+                .strip()
             )
 
             overview_evidence = (
                 overview.get(
                     "evidence",
                     "",
-                ).strip()
-            )
-
-            points = data.get(
-                "points",
-                [],
+                )
+                .strip()
             )
 
             summary_lines = []
-            used_sources = set()
+            accepted_points = []
+
+            # --------------------------------
+            # Title
+            # --------------------------------
 
             if title:
                 summary_lines.append(
                     title
                 )
 
-            if overview_text:
+            # --------------------------------
+            # Verified overview
+            # --------------------------------
+
+            if (
+                overview_text
+                and overview_evidence
+            ):
                 overview_source = (
                     self
                     ._find_source_for_evidence(
@@ -470,35 +621,47 @@ STUDENT REQUEST:
                 )
 
                 if overview_source:
-                    used_sources.add(
-                        overview_source
-                    )
-
                     summary_lines.append(
                         (
                             f"{overview_text} "
                             f"[{overview_source}]"
                         )
                     )
-                else:
-                    summary_lines.append(
+
+                    accepted_points.append(
                         overview_text
                     )
 
-            point_number = 1
+            # --------------------------------
+            # Verified unique study points
+            # --------------------------------
 
-            for point in points:
-                text = point.get(
-                    "text",
-                    "",
-                ).strip()
+            verified_points = []
 
-                evidence = point.get(
-                    "evidence",
-                    "",
-                ).strip()
+            for point in data.get(
+                "points",
+                [],
+            ):
+                text = (
+                    point.get(
+                        "text",
+                        "",
+                    )
+                    .strip()
+                )
 
-                if not text:
+                evidence = (
+                    point.get(
+                        "evidence",
+                        "",
+                    )
+                    .strip()
+                )
+
+                if (
+                    not text
+                    or not evidence
+                ):
                     continue
 
                 source_label = (
@@ -509,184 +672,51 @@ STUDENT REQUEST:
                     )
                 )
 
-                if source_label:
-                    used_sources.add(
-                        source_label
-                    )
+                # Do not show unsupported claims.
+                if source_label is None:
+                    continue
 
-                    summary_lines.append(
-                        (
-                            f"{point_number}. "
-                            f"{text} "
-                            f"[{source_label}]"
-                        )
-                    )
-                else:
-                    summary_lines.append(
-                        (
-                            f"{point_number}. "
-                            f"{text} "
-                            "[Unverified]"
-                        )
-                    )
-
-                point_number += 1
-
-            # -----------------------------
-            # Step 6: Coverage check
-            # -----------------------------
-
-            missing_sources = [
-                source_label
-                for source_label
-                in source_contents
-                if source_label
-                not in used_sources
-            ]
-
-            # -----------------------------
-            # Step 7: Fill missing coverage
-            # -----------------------------
-
-            if missing_sources:
-                missing_parts = []
-
-                for source_label in (
-                    missing_sources
+                # Remove only near-identical points.
+                if self._is_duplicate_point(
+                    text,
+                    accepted_points,
                 ):
-                    missing_parts.append(
-                        (
-                            f"[{source_label}]\n"
-                            f"{source_contents[source_label]}"
-                        )
-                    )
+                    continue
 
-                missing_context = (
-                    "\n\n".join(
-                        missing_parts
-                    )
+                accepted_points.append(
+                    text
                 )
 
-                coverage_prompt = f"""
-You are checking a university document summary.
-
-The first summary did not include important
-information from the source material below.
-
-Extract the important UNIQUE information that
-should be added to make the summary complete.
-
-Return valid JSON only.
-
-Use exactly:
-
-{{
-    "points": [
-        {{
-            "text": "",
-            "evidence": ""
-        }}
-    ]
-}}
-
-Rules:
-
-- Use ONLY the supplied material.
-- Do not invent information.
-- Include important requirements.
-- Include submission rules if present.
-- Include grading criteria or rubric information
-  if present.
-- Do not repeat generic information already likely
-  covered elsewhere.
-- Every point must include a short supporting phrase
-  copied as closely as possible into "evidence".
-- Do not write source labels.
-
-MISSING SOURCE MATERIAL:
-
-{missing_context}
-"""
-
-                coverage_response = chat(
-                    model=self.model,
-                    messages=[
-                        {
-                            "role": "user",
-                            "content": (
-                                coverage_prompt
-                            ),
-                        }
-                    ],
-                    format="json",
-                    options={
-                        "temperature": 0,
-                        "num_ctx": 8192,
-                    },
+                verified_points.append(
+                    {
+                        "text": text,
+                        "source": (
+                            source_label
+                        ),
+                    }
                 )
 
-                coverage_data = (
-                    json.loads(
-                        coverage_response
-                        .message
-                        .content
-                    )
-                )
-
-                coverage_points = (
-                    coverage_data.get(
-                        "points",
-                        [],
-                    )
-                )
-
-                for point in (
-                    coverage_points
-                ):
-                    text = point.get(
-                        "text",
-                        "",
-                    ).strip()
-
-                    evidence = point.get(
-                        "evidence",
-                        "",
-                    ).strip()
-
-                    if not text:
-                        continue
-
-                    source_label = (
-                        self
-                        ._find_source_for_evidence(
-                            evidence,
-                            source_contents,
-                        )
-                    )
-
-                    if (
-                        source_label
-                        not in missing_sources
-                    ):
-                        continue
-
-                    used_sources.add(
-                        source_label
-                    )
-
-                    summary_lines.append(
-                        (
-                            f"{point_number}. "
-                            f"{text} "
-                            f"[{source_label}]"
-                        )
-                    )
-
-                    point_number += 1
-
-            if not summary_lines:
+            if not verified_points:
                 raise ValueError(
-                    "No summary was generated"
+                    "No verified summary "
+                    "points were generated"
+                )
+
+            # --------------------------------
+            # Step 6:
+            # Format final summary
+            # --------------------------------
+
+            for number, point in enumerate(
+                verified_points,
+                start=1,
+            ):
+                summary_lines.append(
+                    (
+                        f"{number}. "
+                        f"{point['text']} "
+                        f"[{point['source']}]"
+                    )
                 )
 
             final_summary = "\n".join(
@@ -719,5 +749,7 @@ MISSING SOURCE MATERIAL:
                 ),
                 "summary": None,
                 "sources": sources,
-                "error": str(error),
+                "error": str(
+                    error
+                ),
             }

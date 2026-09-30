@@ -1802,3 +1802,39 @@ Results:
 - mobile and desktop screenshot requirement preserved
 
 The Homework Agent now keeps explicit assignment requests isolated and complete.
+
+### Production Summary Agent Validation
+
+Optimized and validated Nova AI's lecture summarization workflow.
+
+The Summary Agent now:
+
+- targets the explicitly requested lecture or assignment
+- loads the complete indexed document
+- performs a single local LLM summarization pass
+- verifies every generated study point against indexed source text
+- removes near-duplicate points using deterministic Python logic
+- excludes unsupported claims
+- preserves important concepts from across the document
+- displays grounded source citations
+
+The previous two-pass summarization approach was removed because it caused excessive latency on the local CPU environment.
+
+Production test:
+
+`Summarize Lecture 4 in Web Programming.`
+
+Results:
+
+- intent: `summary`
+- course: `web-programming`
+- Lecture 4 targeted correctly
+- all 15 Lecture 4 chunks available
+- 8 distinct verified study points generated
+- no unverified claims
+- no significant repetition
+- foundational Flexbox concepts preserved
+- practical layout patterns preserved
+- source citations displayed successfully
+
+The one-pass architecture provides a better balance between completeness, grounding, and local response time.
