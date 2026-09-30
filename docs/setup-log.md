@@ -1873,3 +1873,42 @@ Results:
 - source citations displayed successfully
 
 The optimized pipeline significantly reduces the amount of context sent to the local model while preserving strict grounding.
+
+### Production Mock Exam Agent Validation
+
+Validated and improved Nova AI's complete mock exam workflow.
+
+The Mock Exam Agent generates a 12-question grounded practice exam containing:
+
+- 5 Multiple Choice questions
+- 4 Short Answer questions
+- 3 Applied questions
+
+Improvements made during production validation:
+
+- introduced one consistent source registry for the entire exam
+- mapped QCM citations to the correct underlying indexed chunks
+- removed the previous source-label collision between the QCM Agent and Mock Exam Agent
+- reduced the displayed source list from all course chunks to only sources actually used
+- improved Short Answer and Applied question diversity
+- prefers material from different indexed documents when possible
+- prevents repeated use of identical evidence across exam sections
+
+Production test:
+
+`Create a mock exam for Web Programming.`
+
+Results:
+
+- intent: `mock_exam`
+- course: `web-programming`
+- 12 total questions generated successfully
+- 5 grounded MCQs
+- 4 grounded Short Answer questions
+- 3 grounded Applied questions
+- questions remained inside Web Programming material
+- source labels remained consistent throughout the exam
+- source panel reduced from 111 chunks to 8 actually cited chunks
+- improved coverage across different Web Programming topics and documents
+
+This completes production validation of all five Nova V1 workflows.

@@ -54,6 +54,7 @@ class MockExamAgent:
         source_label,
         document_id,
         page_number,
+        chunk_id,
         source_text,
     ):
         parts = re.split(
@@ -136,6 +137,9 @@ class MockExamAgent:
                     "page_number": (
                         page_number
                     ),
+                    "chunk_id": (
+                        chunk_id
+                    ),
                     "text": (
                         statement
                     ),
@@ -165,6 +169,9 @@ class MockExamAgent:
             "broken/overlapping",
             "320px",
             "1440px",
+            "accessibility",
+            "semantic",
+            "responsive",
         ]
 
         return any(
@@ -197,6 +204,12 @@ class MockExamAgent:
             "grading",
             "content",
             "sections",
+            "accessibility",
+            "semantic",
+            "html",
+            "css",
+            "client-server",
+            "url",
         ]
 
         return any(
@@ -204,21 +217,15 @@ class MockExamAgent:
             for term in useful_terms
         )
 
-    def _select_applied_questions(
+    def _available_statements(
         self,
         statements,
         excluded_evidence,
-        count=3,
+        predicate=None,
     ):
-        selected = []
-        used = set()
+        available = []
 
-        # First pass:
-        # choose strong implementation requirements.
         for statement in statements:
-            if len(selected) >= count:
-                break
-
             normalized = (
                 self._normalize_text(
                     statement["text"]
@@ -231,45 +238,73 @@ class MockExamAgent:
             ):
                 continue
 
-            if normalized in used:
-                continue
-
-            if not self._is_applied_requirement(
-                statement["text"]
+            if (
+                predicate is not None
+                and not predicate(
+                    statement["text"]
+                )
             ):
                 continue
 
-            used.add(
+            available.append(
+                statement
+            )
+
+        return available
+
+    def _select_diverse_statements(
+        self,
+        statements,
+        count,
+    ):
+        selected = []
+        selected_texts = set()
+        used_documents = set()
+
+        # --------------------------------
+        # First pass:
+        # Prefer different documents
+        # --------------------------------
+
+        for statement in statements:
+            if len(selected) >= count:
+                break
+
+            normalized = (
+                self._normalize_text(
+                    statement["text"]
+                )
+            )
+
+            document_id = (
+                statement[
+                    "document_id"
+                ]
+            )
+
+            if normalized in selected_texts:
+                continue
+
+            if document_id in used_documents:
+                continue
+
+            selected.append(
+                statement
+            )
+
+            selected_texts.add(
                 normalized
             )
 
-            selected.append(
-                {
-                    "question": (
-                        "Applied task: explain how "
-                        "you would make your solution "
-                        "satisfy this exact course "
-                        "requirement:\n"
-                        f"\"{statement['text']}\""
-                    ),
-                    "answer": (
-                        "A correct response must "
-                        "explicitly demonstrate this "
-                        "requirement: "
-                        f"{statement['text']}"
-                    ),
-                    "source": (
-                        statement["source"]
-                    ),
-                    "evidence": (
-                        statement["text"]
-                    ),
-                }
+            used_documents.add(
+                document_id
             )
 
+        # --------------------------------
         # Second pass:
-        # if we still need questions, use other
-        # explicit course statements rather than fail.
+        # Fill remaining positions
+        # --------------------------------
+
         if len(selected) < count:
             for statement in statements:
                 if len(selected) >= count:
@@ -281,44 +316,136 @@ class MockExamAgent:
                     )
                 )
 
-                if (
-                    normalized
-                    in excluded_evidence
-                ):
+                if normalized in selected_texts:
                     continue
-
-                if normalized in used:
-                    continue
-
-                used.add(
-                    normalized
-                )
 
                 selected.append(
-                    {
-                        "question": (
-                            "Applied task: describe "
-                            "how this course statement "
-                            "would influence your "
-                            "solution:\n"
-                            f"\"{statement['text']}\""
-                        ),
-                        "answer": (
-                            "The response should remain "
-                            "consistent with this exact "
-                            "course statement: "
-                            f"{statement['text']}"
-                        ),
-                        "source": (
-                            statement["source"]
-                        ),
-                        "evidence": (
-                            statement["text"]
-                        ),
-                    }
+                    statement
+                )
+
+                selected_texts.add(
+                    normalized
                 )
 
         return selected
+
+    def _select_applied_questions(
+        self,
+        statements,
+        excluded_evidence,
+        count=3,
+    ):
+        strong_candidates = (
+            self._available_statements(
+                statements=statements,
+                excluded_evidence=(
+                    excluded_evidence
+                ),
+                predicate=(
+                    self._is_applied_requirement
+                ),
+            )
+        )
+
+        selected_statements = (
+            self._select_diverse_statements(
+                strong_candidates,
+                count=count,
+            )
+        )
+
+        # --------------------------------
+        # Fallback if fewer than required
+        # --------------------------------
+
+        if len(selected_statements) < count:
+            all_candidates = (
+                self._available_statements(
+                    statements=statements,
+                    excluded_evidence=(
+                        excluded_evidence
+                    ),
+                )
+            )
+
+            already_used = {
+                self._normalize_text(
+                    item["text"]
+                )
+                for item
+                in selected_statements
+            }
+
+            remaining_candidates = [
+                item
+                for item
+                in all_candidates
+                if self._normalize_text(
+                    item["text"]
+                )
+                not in already_used
+            ]
+
+            additional = (
+                self._select_diverse_statements(
+                    remaining_candidates,
+                    count=(
+                        count
+                        - len(
+                            selected_statements
+                        )
+                    ),
+                )
+            )
+
+            selected_statements.extend(
+                additional
+            )
+
+        questions = []
+
+        for statement in (
+            selected_statements[:count]
+        ):
+            questions.append(
+                {
+                    "question": (
+                        "Applied task: explain how "
+                        "you would apply this course "
+                        "concept or requirement in "
+                        "a web project:\n"
+                        f"\"{statement['text']}\""
+                    ),
+                    "answer": (
+                        "A correct response should "
+                        "remain consistent with this "
+                        "course statement: "
+                        f"{statement['text']}"
+                    ),
+                    "document_id": (
+                        statement[
+                            "document_id"
+                        ]
+                    ),
+                    "page_number": (
+                        statement[
+                            "page_number"
+                        ]
+                    ),
+                    "chunk_id": (
+                        statement[
+                            "chunk_id"
+                        ]
+                    ),
+                    "evidence": (
+                        statement[
+                            "text"
+                        ]
+                    ),
+                }
+            )
+
+        return questions
 
     def _select_short_questions(
         self,
@@ -326,43 +453,80 @@ class MockExamAgent:
         excluded_evidence,
         count=4,
     ):
-        selected = []
-        used = set()
+        preferred_candidates = (
+            self._available_statements(
+                statements=statements,
+                excluded_evidence=(
+                    excluded_evidence
+                ),
+                predicate=(
+                    self
+                    ._is_good_short_answer_statement
+                ),
+            )
+        )
 
-        # First pass:
-        # prefer useful conceptual statements.
-        for statement in statements:
-            if len(selected) >= count:
-                break
+        selected_statements = (
+            self._select_diverse_statements(
+                preferred_candidates,
+                count=count,
+            )
+        )
 
-            normalized = (
+        # --------------------------------
+        # Fallback if necessary
+        # --------------------------------
+
+        if len(selected_statements) < count:
+            all_candidates = (
+                self._available_statements(
+                    statements=statements,
+                    excluded_evidence=(
+                        excluded_evidence
+                    ),
+                )
+            )
+
+            already_used = {
                 self._normalize_text(
-                    statement["text"]
+                    item["text"]
+                )
+                for item
+                in selected_statements
+            }
+
+            remaining_candidates = [
+                item
+                for item
+                in all_candidates
+                if self._normalize_text(
+                    item["text"]
+                )
+                not in already_used
+            ]
+
+            additional = (
+                self._select_diverse_statements(
+                    remaining_candidates,
+                    count=(
+                        count
+                        - len(
+                            selected_statements
+                        )
+                    ),
                 )
             )
 
-            if (
-                normalized
-                in excluded_evidence
-            ):
-                continue
-
-            if normalized in used:
-                continue
-
-            if not (
-                self
-                ._is_good_short_answer_statement(
-                    statement["text"]
-                )
-            ):
-                continue
-
-            used.add(
-                normalized
+            selected_statements.extend(
+                additional
             )
 
-            selected.append(
+        questions = []
+
+        for statement in (
+            selected_statements[:count]
+        ):
+            questions.append(
                 {
                     "question": (
                         "Explain in your own words "
@@ -371,65 +535,89 @@ class MockExamAgent:
                         f"\"{statement['text']}\""
                     ),
                     "answer": (
-                        statement["text"]
+                        statement[
+                            "text"
+                        ]
                     ),
-                    "source": (
-                        statement["source"]
+                    "document_id": (
+                        statement[
+                            "document_id"
+                        ]
+                    ),
+                    "page_number": (
+                        statement[
+                            "page_number"
+                        ]
+                    ),
+                    "chunk_id": (
+                        statement[
+                            "chunk_id"
+                        ]
                     ),
                     "evidence": (
-                        statement["text"]
+                        statement[
+                            "text"
+                        ]
                     ),
                 }
             )
 
-        # Second pass:
-        # fill remaining slots using other
-        # grounded statements.
-        if len(selected) < count:
-            for statement in statements:
-                if len(selected) >= count:
-                    break
+        return questions
 
-                normalized = (
-                    self._normalize_text(
-                        statement["text"]
-                    )
-                )
+    def _register_source(
+        self,
+        source_registry,
+        final_sources,
+        document_id,
+        page_number,
+        chunk_id,
+    ):
+        if chunk_id:
+            source_key = (
+                "chunk",
+                chunk_id,
+            )
+        else:
+            source_key = (
+                "location",
+                document_id,
+                page_number,
+            )
 
-                if (
-                    normalized
-                    in excluded_evidence
-                ):
-                    continue
+        if source_key in source_registry:
+            return (
+                source_registry[
+                    source_key
+                ]
+            )
 
-                if normalized in used:
-                    continue
+        source_label = (
+            f"Source "
+            f"{len(final_sources) + 1}"
+        )
 
-                used.add(
-                    normalized
-                )
+        source_registry[
+            source_key
+        ] = source_label
 
-                selected.append(
-                    {
-                        "question": (
-                            "According to the course "
-                            "material, what is stated "
-                            "in the following point?\n"
-                            f"\"{statement['text']}\""
-                        ),
-                        "answer": (
-                            statement["text"]
-                        ),
-                        "source": (
-                            statement["source"]
-                        ),
-                        "evidence": (
-                            statement["text"]
-                        ),
-                    }
-                )
+        final_sources.append(
+            {
+                "source": (
+                    source_label
+                ),
+                "document_id": (
+                    document_id
+                ),
+                "page_number": (
+                    page_number
+                ),
+                "chunk_id": (
+                    chunk_id
+                ),
+            }
+        )
 
-        return selected
+        return source_label
 
     def generate(
         self,
@@ -440,9 +628,10 @@ class MockExamAgent:
             course_id
         )
 
-        # -----------------------------
-        # Step 1: Determine course
-        # -----------------------------
+        # --------------------------------
+        # Step 1:
+        # Determine course
+        # --------------------------------
 
         if selected_course_id is None:
             routing_result = (
@@ -459,9 +648,11 @@ class MockExamAgent:
                     "course_id": None,
                     "exam": None,
                     "sources": [],
-                    "error": routing_result[
-                        "error"
-                    ],
+                    "error": (
+                        routing_result[
+                            "error"
+                        ]
+                    ),
                 }
 
             selected_course_id = (
@@ -470,10 +661,7 @@ class MockExamAgent:
                 ]
             )
 
-            if (
-                selected_course_id
-                is None
-            ):
+            if selected_course_id is None:
                 return {
                     "success": False,
                     "course_id": None,
@@ -485,9 +673,10 @@ class MockExamAgent:
                     ),
                 }
 
-        # -----------------------------
-        # Step 2: Load course material
-        # -----------------------------
+        # --------------------------------
+        # Step 2:
+        # Load indexed course material
+        # --------------------------------
 
         course_chunks = (
             self.vector_store
@@ -525,11 +714,11 @@ class MockExamAgent:
             )
         )
 
-        # -----------------------------
-        # Step 3: Build source map
-        # -----------------------------
+        # --------------------------------
+        # Step 3:
+        # Extract grounded course statements
+        # --------------------------------
 
-        sources = []
         all_statements = []
 
         for number, chunk in enumerate(
@@ -537,30 +726,7 @@ class MockExamAgent:
             start=1,
         ):
             source_label = (
-                f"Source {number}"
-            )
-
-            sources.append(
-                {
-                    "source": (
-                        source_label
-                    ),
-                    "document_id": (
-                        chunk[
-                            "document_id"
-                        ]
-                    ),
-                    "page_number": (
-                        chunk[
-                            "page_number"
-                        ]
-                    ),
-                    "chunk_id": (
-                        chunk[
-                            "chunk_id"
-                        ]
-                    ),
-                }
+                f"Internal Source {number}"
             )
 
             statements = (
@@ -578,8 +744,15 @@ class MockExamAgent:
                             "page_number"
                         ]
                     ),
+                    chunk_id=(
+                        chunk[
+                            "chunk_id"
+                        ]
+                    ),
                     source_text=(
-                        chunk["text"]
+                        chunk[
+                            "text"
+                        ]
                     ),
                 )
             )
@@ -595,16 +768,17 @@ class MockExamAgent:
                     selected_course_id
                 ),
                 "exam": None,
-                "sources": sources,
+                "sources": [],
                 "error": (
                     "No usable course "
                     "statements found"
                 ),
             }
 
-        # -----------------------------
-        # Step 4: Create MCQ section
-        # -----------------------------
+        # --------------------------------
+        # Step 4:
+        # Generate five grounded MCQs
+        # --------------------------------
 
         qcm_query = (
             "Make me 5 QCM questions "
@@ -635,7 +809,7 @@ class MockExamAgent:
                     selected_course_id
                 ),
                 "exam": None,
-                "sources": sources,
+                "sources": [],
                 "error": (
                     "Could not create 5 "
                     "grounded multiple-choice "
@@ -643,9 +817,10 @@ class MockExamAgent:
                 ),
             }
 
-        # -----------------------------
-        # Step 5: Track MCQ evidence
-        # -----------------------------
+        # --------------------------------
+        # Step 5:
+        # Track used MCQ evidence
+        # --------------------------------
 
         excluded_evidence = set()
 
@@ -662,9 +837,10 @@ class MockExamAgent:
                     )
                 )
 
-        # -----------------------------
-        # Step 6: Applied questions FIRST
-        # -----------------------------
+        # --------------------------------
+        # Step 6:
+        # Select diverse applied questions
+        # --------------------------------
 
         applied_questions = (
             self._select_applied_questions(
@@ -678,16 +854,14 @@ class MockExamAgent:
             )
         )
 
-        if len(
-            applied_questions
-        ) < 3:
+        if len(applied_questions) < 3:
             return {
                 "success": False,
                 "course_id": (
                     selected_course_id
                 ),
                 "exam": None,
-                "sources": sources,
+                "sources": [],
                 "error": (
                     "Not enough grounded material "
                     "for 3 Applied Questions"
@@ -697,13 +871,16 @@ class MockExamAgent:
         for item in applied_questions:
             excluded_evidence.add(
                 self._normalize_text(
-                    item["evidence"]
+                    item[
+                        "evidence"
+                    ]
                 )
             )
 
-        # -----------------------------
-        # Step 7: Short Answer questions
-        # -----------------------------
+        # --------------------------------
+        # Step 7:
+        # Select diverse short answers
+        # --------------------------------
 
         short_questions = (
             self._select_short_questions(
@@ -717,25 +894,150 @@ class MockExamAgent:
             )
         )
 
-        if len(
-            short_questions
-        ) < 4:
+        if len(short_questions) < 4:
             return {
                 "success": False,
                 "course_id": (
                     selected_course_id
                 ),
                 "exam": None,
-                "sources": sources,
+                "sources": [],
                 "error": (
                     "Not enough grounded material "
                     "for 4 Short Answer questions"
                 ),
             }
 
-        # -----------------------------
-        # Step 8: Format final exam
-        # -----------------------------
+        # --------------------------------
+        # Step 8:
+        # Create one consistent source map
+        # --------------------------------
+
+        source_registry = {}
+        final_sources = []
+
+        qcm_source_lookup = {
+            source[
+                "source"
+            ]: source
+            for source
+            in qcm_result.get(
+                "sources",
+                [],
+            )
+        }
+
+        for item in mcq_questions:
+            original_source = (
+                item.get(
+                    "source"
+                )
+            )
+
+            source_data = (
+                qcm_source_lookup.get(
+                    original_source
+                )
+            )
+
+            if source_data is None:
+                return {
+                    "success": False,
+                    "course_id": (
+                        selected_course_id
+                    ),
+                    "exam": None,
+                    "sources": [],
+                    "error": (
+                        "Could not map an MCQ "
+                        "citation to its source"
+                    ),
+                }
+
+            item[
+                "exam_source"
+            ] = self._register_source(
+                source_registry=(
+                    source_registry
+                ),
+                final_sources=(
+                    final_sources
+                ),
+                document_id=(
+                    source_data[
+                        "document_id"
+                    ]
+                ),
+                page_number=(
+                    source_data[
+                        "page_number"
+                    ]
+                ),
+                chunk_id=(
+                    source_data[
+                        "chunk_id"
+                    ]
+                ),
+            )
+
+        for item in short_questions:
+            item[
+                "exam_source"
+            ] = self._register_source(
+                source_registry=(
+                    source_registry
+                ),
+                final_sources=(
+                    final_sources
+                ),
+                document_id=(
+                    item[
+                        "document_id"
+                    ]
+                ),
+                page_number=(
+                    item[
+                        "page_number"
+                    ]
+                ),
+                chunk_id=(
+                    item[
+                        "chunk_id"
+                    ]
+                ),
+            )
+
+        for item in applied_questions:
+            item[
+                "exam_source"
+            ] = self._register_source(
+                source_registry=(
+                    source_registry
+                ),
+                final_sources=(
+                    final_sources
+                ),
+                document_id=(
+                    item[
+                        "document_id"
+                    ]
+                ),
+                page_number=(
+                    item[
+                        "page_number"
+                    ]
+                ),
+                chunk_id=(
+                    item[
+                        "chunk_id"
+                    ]
+                ),
+            )
+
+        # --------------------------------
+        # Step 9:
+        # Format final exam
+        # --------------------------------
 
         exam_lines = []
 
@@ -759,7 +1061,9 @@ class MockExamAgent:
 
         question_number = 1
 
+        # =================================
         # Section A
+        # =================================
 
         exam_lines.append(
             "Section A - Multiple Choice"
@@ -777,9 +1081,11 @@ class MockExamAgent:
                 )
             )
 
-            options = item[
-                "options"
-            ]
+            options = (
+                item[
+                    "options"
+                ]
+            )
 
             exam_lines.append(
                 f"A. {options['A']}"
@@ -814,7 +1120,7 @@ class MockExamAgent:
                     "Model answer: "
                     f"{correct_letter}. "
                     f"{correct_text} "
-                    f"[{item['source']}]"
+                    f"[{item['exam_source']}]"
                 )
             )
 
@@ -824,7 +1130,9 @@ class MockExamAgent:
 
             question_number += 1
 
+        # =================================
         # Section B
+        # =================================
 
         exam_lines.append(
             "Section B - Short Answer"
@@ -846,7 +1154,7 @@ class MockExamAgent:
                 (
                     "Model answer: "
                     f"{item['answer']} "
-                    f"[{item['source']}]"
+                    f"[{item['exam_source']}]"
                 )
             )
 
@@ -856,7 +1164,9 @@ class MockExamAgent:
 
             question_number += 1
 
+        # =================================
         # Section C
+        # =================================
 
         exam_lines.append(
             "Section C - Applied Questions"
@@ -878,7 +1188,7 @@ class MockExamAgent:
                 (
                     "Model answer: "
                     f"{item['answer']} "
-                    f"[{item['source']}]"
+                    f"[{item['exam_source']}]"
                 )
             )
 
@@ -900,6 +1210,8 @@ class MockExamAgent:
             "exam": (
                 final_exam
             ),
-            "sources": sources,
+            "sources": (
+                final_sources
+            ),
             "error": None,
         }
