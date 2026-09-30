@@ -1838,3 +1838,38 @@ Results:
 - source citations displayed successfully
 
 The one-pass architecture provides a better balance between completeness, grounding, and local response time.
+
+### Production QCM Agent Validation
+
+Optimized and validated Nova AI's grounded QCM generation workflow.
+
+The QCM Agent now:
+
+- detects explicit lecture, assignment, and syllabus references
+- isolates retrieval to the requested document
+- selects a small representative set of chunks
+- uses Python to extract and rank candidate source statements
+- sends only a small candidate set to the local LLM
+- performs one lightweight LLM generation call
+- resolves answers back to exact source wording
+- validates questions and answers deterministically in Python
+- rejects unsupported generated facts
+- produces four-option multiple-choice questions with citations
+
+Production test:
+
+`Make me 5 QCM questions about Lecture 4 in Web Programming.`
+
+Results:
+
+- intent: `qcm`
+- course: `web-programming`
+- Lecture 4 targeted correctly
+- 6 representative Lecture 4 chunks used
+- 5 QCM questions generated successfully
+- questions focused on Flexbox course content
+- unrelated Web Programming material excluded
+- all accepted answers passed grounding verification
+- source citations displayed successfully
+
+The optimized pipeline significantly reduces the amount of context sent to the local model while preserving strict grounding.

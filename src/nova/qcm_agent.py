@@ -19,7 +19,10 @@ class QCMAgent:
         self.course_router = CourseRouter()
         self.retrieval_manager = RetrievalManager()
 
-    def _normalize_text(self, text):
+    def _normalize_text(
+        self,
+        text,
+    ):
         text = text.lower()
 
         text = text.replace("–", "-")
@@ -33,6 +36,112 @@ class QCMAgent:
         )
 
         return text.strip()
+
+    def _detect_document_target(
+        self,
+        query,
+    ):
+        query_lower = query.lower()
+
+        lecture_match = re.search(
+            r"\blecture\s*(\d+)\b",
+            query_lower,
+        )
+
+        if lecture_match:
+            number = int(
+                lecture_match.group(1)
+            )
+
+            return (
+                f"lecture-{number:02d}"
+            )
+
+        assignment_match = re.search(
+            r"\bassignment\s*(\d+)\b",
+            query_lower,
+        )
+
+        if assignment_match:
+            number = int(
+                assignment_match.group(1)
+            )
+
+            return (
+                f"assignment-{number:02d}"
+            )
+
+        if "syllabus" in query_lower:
+            return "syllabus"
+
+        return None
+
+    def _get_document_chunks(
+        self,
+        course_id,
+        target_fragment,
+    ):
+        course_chunks = (
+            self.vector_store
+            .get_chunks_by_course(
+                course_id
+            )
+        )
+
+        document_chunks = [
+            chunk
+            for chunk in course_chunks
+            if target_fragment
+            in chunk[
+                "document_id"
+            ].lower()
+        ]
+
+        document_chunks.sort(
+            key=lambda chunk: (
+                chunk.get(
+                    "page_number"
+                ) or 0,
+                chunk.get(
+                    "chunk_index"
+                ) or 0,
+            )
+        )
+
+        return document_chunks
+
+    def _select_representative_chunks(
+        self,
+        chunks,
+        max_chunks=6,
+    ):
+        if len(chunks) <= max_chunks:
+            return chunks
+
+        selected = []
+        used_indices = set()
+
+        for position in range(
+            max_chunks
+        ):
+            index = round(
+                position
+                * (len(chunks) - 1)
+                / (max_chunks - 1)
+            )
+
+            if index in used_indices:
+                continue
+
+            used_indices.add(
+                index
+            )
+
+            selected.append(
+                chunks[index]
+            )
+
+        return selected
 
     def _extract_question_count(
         self,
@@ -78,27 +187,25 @@ class QCMAgent:
             source_text,
         )
 
-        ignored_headings = {
-            "overview",
-            "requirements",
-            "learning objectives",
-            "technical specifications",
-            "submission guidelines",
-            "grading rubric",
-        }
-
         statements = []
         seen = set()
 
-        for index, part in enumerate(
-            parts,
-            start=1,
-        ):
-            statement = part.strip()
+        ignored = {
+            "overview",
+            "agenda",
+            "summary",
+            "learning objectives",
+            "key takeaways",
+        }
 
-            statement = statement.lstrip(
-                "•-* "
-            ).strip()
+        for part in parts:
+            statement = (
+                part.strip()
+                .lstrip(
+                    "•-* "
+                )
+                .strip()
+            )
 
             if not statement:
                 continue
@@ -109,13 +216,13 @@ class QCMAgent:
                 )
             )
 
-            if normalized in ignored_headings:
+            if normalized in ignored:
                 continue
 
-            if len(statement) < 25:
+            if len(statement) < 30:
                 continue
 
-            if len(statement) > 300:
+            if len(statement) > 260:
                 continue
 
             if normalized in seen:
@@ -127,10 +234,6 @@ class QCMAgent:
 
             statements.append(
                 {
-                    "statement_id": (
-                        f"{source_label}-"
-                        f"{index}"
-                    ),
                     "source": (
                         source_label
                     ),
@@ -142,39 +245,241 @@ class QCMAgent:
 
         return statements
 
-    def _answer_is_valid(
+    def _statement_score(
+        self,
+        statement,
+    ):
+        text = statement[
+            "text"
+        ]
+
+        word_count = len(
+            re.findall(
+                r"[A-Za-z0-9]+",
+                text,
+            )
+        )
+
+        score = 0
+
+        if 8 <= word_count <= 30:
+            score += 3
+
+        if 45 <= len(text) <= 180:
+            score += 2
+
+        if ":" in text:
+            score += 1
+
+        if "-" in text:
+            score += 1
+
+        if re.search(
+            r"\d",
+            text,
+        ):
+            score += 1
+
+        return score
+
+    def _select_candidate_statements(
+        self,
+        selected_chunks,
+        max_candidates=8,
+    ):
+        statements_by_source = {}
+
+        for number, chunk in enumerate(
+            selected_chunks,
+            start=1,
+        ):
+            source_label = (
+                f"Source {number}"
+            )
+
+            statements = (
+                self._extract_statements(
+                    source_label=(
+                        source_label
+                    ),
+                    source_text=(
+                        chunk[
+                            "text"
+                        ]
+                    ),
+                )
+            )
+
+            statements.sort(
+                key=(
+                    self._statement_score
+                ),
+                reverse=True,
+            )
+
+            statements_by_source[
+                source_label
+            ] = statements
+
+        selected = []
+
+        # First pass:
+        # one strong statement per source.
+        for source_label in (
+            statements_by_source
+        ):
+            statements = (
+                statements_by_source[
+                    source_label
+                ]
+            )
+
+            if statements:
+                selected.append(
+                    statements[0]
+                )
+
+            if (
+                len(selected)
+                >= max_candidates
+            ):
+                break
+
+        # Second pass:
+        # add another useful statement from
+        # each source if more are needed.
+        if (
+            len(selected)
+            < max_candidates
+        ):
+            for source_label in (
+                statements_by_source
+            ):
+                statements = (
+                    statements_by_source[
+                        source_label
+                    ]
+                )
+
+                if len(statements) >= 2:
+                    selected.append(
+                        statements[1]
+                    )
+
+                if (
+                    len(selected)
+                    >= max_candidates
+                ):
+                    break
+
+        candidates = []
+
+        for number, item in enumerate(
+            selected,
+            start=1,
+        ):
+            candidates.append(
+                {
+                    "candidate_id": (
+                        f"C{number}"
+                    ),
+                    "source": (
+                        item[
+                            "source"
+                        ]
+                    ),
+                    "text": (
+                        item[
+                            "text"
+                        ]
+                    ),
+                }
+            )
+
+        return candidates
+
+    def _resolve_answer_phrase(
         self,
         answer,
         statement,
     ):
-        if not answer:
-            return False
-
-        answer = answer.strip()
-
-        if len(answer) < 2:
-            return False
-
-        if len(answer) > 80:
-            return False
-
-        normalized_answer = (
-            self._normalize_text(
+        answer = (
+            str(
                 answer
             )
+            .strip()
         )
 
-        normalized_statement = (
+        if not answer:
+            return None
+
+        if len(answer) > 80:
+            return None
+
+        # --------------------------------
+        # First:
+        # exact case-insensitive substring
+        # --------------------------------
+
+        exact_match = re.search(
+            re.escape(
+                answer
+            ),
+            statement,
+            re.IGNORECASE,
+        )
+
+        if exact_match:
+            resolved = (
+                exact_match.group(0)
+            )
+
+        else:
+            # --------------------------------
+            # Fallback:
+            # match same words while allowing
+            # punctuation/spacing differences.
+            # --------------------------------
+
+            tokens = re.findall(
+                r"[A-Za-z0-9]+"
+                r"(?:-[A-Za-z0-9]+)*",
+                answer,
+            )
+
+            if not tokens:
+                return None
+
+            pattern = (
+                r"\b"
+                + r"[\s,:;/()]+".join(
+                    re.escape(
+                        token
+                    )
+                    for token
+                    in tokens
+                )
+                + r"\b"
+            )
+
+            flexible_match = re.search(
+                pattern,
+                statement,
+                re.IGNORECASE,
+            )
+
+            if not flexible_match:
+                return None
+
+            resolved = (
+                flexible_match.group(0)
+            )
+
+        normalized = (
             self._normalize_text(
-                statement
+                resolved
             )
         )
-
-        if (
-            normalized_answer
-            not in normalized_statement
-        ):
-            return False
 
         generic_answers = {
             "the",
@@ -191,10 +496,13 @@ class QCMAgent:
             "used",
         }
 
-        if normalized_answer in generic_answers:
-            return False
+        if normalized in generic_answers:
+            return None
 
-        return True
+        if len(normalized) < 2:
+            return None
+
+        return resolved
 
     def _clean_distractors(
         self,
@@ -209,9 +517,13 @@ class QCMAgent:
 
         cleaned = []
 
-        for distractor in distractors:
+        for distractor in (
+            distractors
+        ):
             distractor = (
-                str(distractor)
+                str(
+                    distractor
+                )
                 .strip()
             )
 
@@ -230,14 +542,13 @@ class QCMAgent:
             ):
                 continue
 
-            existing = [
+            if normalized in [
                 self._normalize_text(
-                    item
+                    existing
                 )
-                for item in cleaned
-            ]
-
-            if normalized in existing:
+                for existing
+                in cleaned
+            ]:
                 continue
 
             cleaned.append(
@@ -255,7 +566,9 @@ class QCMAgent:
         answer,
     ):
         pattern = re.compile(
-            re.escape(answer),
+            re.escape(
+                answer
+            ),
             re.IGNORECASE,
         )
 
@@ -264,17 +577,16 @@ class QCMAgent:
         ):
             return None
 
-        blanked_statement = (
-            pattern.sub(
-                "_____",
-                statement,
-                count=1,
-            )
+        blanked = pattern.sub(
+            "_____",
+            statement,
+            count=1,
         )
 
         return (
-            "Complete the statement from the "
-            f"course material: {blanked_statement}"
+            "Complete the statement from "
+            "the course material: "
+            f"{blanked}"
         )
 
     def _build_options(
@@ -297,7 +609,9 @@ class QCMAgent:
             question_number % 4
         )
 
-        values = distractors.copy()
+        values = (
+            distractors.copy()
+        )
 
         values.insert(
             correct_position,
@@ -317,7 +631,9 @@ class QCMAgent:
             letters,
             values,
         ):
-            options[letter] = value
+            options[
+                letter
+            ] = value
 
         return {
             "options": options,
@@ -330,32 +646,31 @@ class QCMAgent:
 
     def _generate_facts(
         self,
-        statements,
-        requested_count,
+        candidates,
+        question_count,
     ):
-        statement_data = [
+        prompt_candidates = [
             {
-                "statement_id": (
+                "id": (
                     item[
-                        "statement_id"
+                        "candidate_id"
                     ]
                 ),
-                "text": (
-                    item["text"]
+                "statement": (
+                    item[
+                        "text"
+                    ]
                 ),
             }
-            for item in statements
+            for item in candidates
         ]
 
         prompt = f"""
-You are creating grounded QCM facts for Nova AI.
+Create exactly {question_count} grounded
+multiple-choice question facts.
 
-Below are EXACT statements extracted directly
-from university course material.
-
-Choose up to {requested_count} useful statements
-and identify a meaningful answer phrase inside
-each statement.
+You may ONLY use the exact candidate statements
+provided below.
 
 Return valid JSON only.
 
@@ -364,7 +679,7 @@ Use exactly:
 {{
     "facts": [
         {{
-            "statement_id": "",
+            "candidate_id": "C1",
             "answer": "",
             "distractors": [
                 "",
@@ -375,27 +690,25 @@ Use exactly:
     ]
 }}
 
-STRICT RULES:
+Rules:
 
-- Use ONLY the statements provided.
-- Do not rewrite the statement.
-- Do not invent facts.
-- statement_id must exactly match one provided ID.
-- answer must appear EXACTLY inside that statement.
-- Choose a meaningful answer phrase.
-- Do not choose generic words like "the", "use",
-  "and", "of", or "to".
-- Prefer important concepts, requirements,
-  technologies, numbers, or terminology.
-- Provide exactly three distinct distractors.
-- Distractors must not equal the answer.
-- Do not infer requirements not explicitly stated.
-- Do not turn examples into minimum requirements.
-- Each fact should test a different idea.
+- Return exactly {question_count} facts.
+- candidate_id must be one of the IDs provided.
+- Use different candidate IDs.
+- answer must be a meaningful phrase appearing
+  inside that exact candidate statement.
+- Copy the answer phrase from the statement.
+- Do not invent or paraphrase the answer.
+- Give exactly three distinct distractors.
+- Distractors must not equal the correct answer.
+- Prefer important course concepts, terminology,
+  properties, values, or rules.
+- Do not use outside knowledge for the answer.
+- Keep distractors short.
 
-STATEMENTS:
+CANDIDATES:
 
-{json.dumps(statement_data, indent=2)}
+{json.dumps(prompt_candidates)}
 """
 
         try:
@@ -409,8 +722,9 @@ STATEMENTS:
                 ],
                 format="json",
                 options={
-                    "temperature": 0.1,
-                    "num_ctx": 8192,
+                    "temperature": 0,
+                    "num_ctx": 4096,
+                    "num_predict": 900,
                 },
             )
 
@@ -430,13 +744,16 @@ STATEMENTS:
         self,
         query,
         course_id=None,
-        top_k=8,
+        top_k=6,
     ):
-        selected_course_id = course_id
+        selected_course_id = (
+            course_id
+        )
 
-        # -----------------------------
-        # Step 1: Determine course
-        # -----------------------------
+        # --------------------------------
+        # Step 1:
+        # Determine course
+        # --------------------------------
 
         if selected_course_id is None:
             routing_result = (
@@ -454,9 +771,11 @@ STATEMENTS:
                     "questions": [],
                     "formatted_qcm": None,
                     "sources": [],
-                    "error": routing_result[
-                        "error"
-                    ],
+                    "error": (
+                        routing_result[
+                            "error"
+                        ]
+                    ),
                 }
 
             selected_course_id = (
@@ -484,59 +803,111 @@ STATEMENTS:
             )
         )
 
-        # -----------------------------
-        # Step 2: Retrieve material
-        # -----------------------------
-
-        retrieval_result = (
-            self.retrieval_manager
-            .search_store(
-                query=query,
-                vector_store=(
-                    self.vector_store
-                ),
-                course_id=(
-                    selected_course_id
-                ),
-                top_k=top_k,
+        document_target = (
+            self._detect_document_target(
+                query
             )
         )
 
-        if not retrieval_result[
-            "success"
-        ]:
-            return {
-                "success": False,
-                "course_id": (
-                    selected_course_id
-                ),
-                "questions": [],
-                "formatted_qcm": None,
-                "sources": [],
-                "error": retrieval_result[
-                    "error"
-                ],
-            }
+        # --------------------------------
+        # Step 2A:
+        # Explicit document
+        # --------------------------------
 
-        sources = []
-        all_statements = []
-
-        # -----------------------------
-        # Step 3: Extract exact statements
-        # -----------------------------
-
-        for number, chunk in enumerate(
-            retrieval_result["results"],
-            start=1,
-        ):
-            source_label = (
-                f"Source {number}"
+        if document_target:
+            document_chunks = (
+                self._get_document_chunks(
+                    course_id=(
+                        selected_course_id
+                    ),
+                    target_fragment=(
+                        document_target
+                    ),
+                )
             )
 
+            if not document_chunks:
+                return {
+                    "success": False,
+                    "course_id": (
+                        selected_course_id
+                    ),
+                    "questions": [],
+                    "formatted_qcm": None,
+                    "sources": [],
+                    "error": (
+                        "Requested document "
+                        "is not indexed"
+                    ),
+                }
+
+            selected_chunks = (
+                self
+                ._select_representative_chunks(
+                    document_chunks,
+                    max_chunks=6,
+                )
+            )
+
+        # --------------------------------
+        # Step 2B:
+        # General course QCM
+        # --------------------------------
+
+        else:
+            retrieval_result = (
+                self.retrieval_manager
+                .search_store(
+                    query=query,
+                    vector_store=(
+                        self.vector_store
+                    ),
+                    course_id=(
+                        selected_course_id
+                    ),
+                    top_k=top_k,
+                )
+            )
+
+            if not retrieval_result[
+                "success"
+            ]:
+                return {
+                    "success": False,
+                    "course_id": (
+                        selected_course_id
+                    ),
+                    "questions": [],
+                    "formatted_qcm": None,
+                    "sources": [],
+                    "error": (
+                        retrieval_result[
+                            "error"
+                        ]
+                    ),
+                }
+
+            selected_chunks = (
+                retrieval_result[
+                    "results"
+                ]
+            )
+
+        # --------------------------------
+        # Step 3:
+        # Build source list
+        # --------------------------------
+
+        sources = []
+
+        for number, chunk in enumerate(
+            selected_chunks,
+            start=1,
+        ):
             sources.append(
                 {
                     "source": (
-                        source_label
+                        f"Source {number}"
                     ),
                     "document_id": (
                         chunk[
@@ -556,22 +927,26 @@ STATEMENTS:
                 }
             )
 
-            source_statements = (
-                self._extract_statements(
-                    source_label=(
-                        source_label
-                    ),
-                    source_text=(
-                        chunk["text"]
-                    ),
-                )
-            )
+        # --------------------------------
+        # Step 4:
+        # Python selects small candidate set
+        # --------------------------------
 
-            all_statements.extend(
-                source_statements
+        candidates = (
+            self
+            ._select_candidate_statements(
+                selected_chunks,
+                max_candidates=max(
+                    question_count + 3,
+                    8,
+                ),
             )
+        )
 
-        if not all_statements:
+        if (
+            len(candidates)
+            < question_count
+        ):
             return {
                 "success": False,
                 "course_id": (
@@ -581,64 +956,99 @@ STATEMENTS:
                 "formatted_qcm": None,
                 "sources": sources,
                 "error": (
-                    "No usable source "
-                    "statements found"
+                    "Not enough usable course "
+                    "statements for the requested "
+                    "number of questions"
                 ),
             }
 
-        statement_lookup = {
-            statement[
-                "statement_id"
-            ]: statement
-            for statement
-            in all_statements
+        candidate_lookup = {
+            item[
+                "candidate_id"
+            ]: item
+            for item
+            in candidates
         }
 
-        # -----------------------------
-        # Step 4: Ask model to select facts
-        # -----------------------------
+        # --------------------------------
+        # Step 5:
+        # One small LLM call
+        # --------------------------------
 
-        candidate_facts = (
+        facts = (
             self._generate_facts(
-                statements=(
-                    all_statements
-                ),
-                requested_count=min(
-                    question_count + 8,
-                    20,
+                candidates=candidates,
+                question_count=(
+                    question_count
                 ),
             )
         )
 
-        # -----------------------------
-        # Step 5: Validate facts in Python
-        # -----------------------------
+        # --------------------------------
+        # Step 6:
+        # Strict Python verification
+        # --------------------------------
 
         valid_questions = []
-        seen_statements = set()
+        used_candidates = set()
 
-        for fact in candidate_facts:
+        for fact in facts:
             if (
                 len(valid_questions)
                 >= question_count
             ):
                 break
 
-            statement_id = (
-                fact.get(
-                    "statement_id",
-                    "",
+            candidate_id = (
+                str(
+                    fact.get(
+                        "candidate_id",
+                        "",
+                    )
                 )
                 .strip()
             )
 
-            answer = (
+            if (
+                candidate_id
+                not in candidate_lookup
+            ):
+                continue
+
+            if (
+                candidate_id
+                in used_candidates
+            ):
+                continue
+
+            candidate = (
+                candidate_lookup[
+                    candidate_id
+                ]
+            )
+
+            statement = (
+                candidate[
+                    "text"
+                ]
+            )
+
+            proposed_answer = (
                 fact.get(
                     "answer",
                     "",
                 )
-                .strip()
             )
+
+            answer = (
+                self._resolve_answer_phrase(
+                    proposed_answer,
+                    statement,
+                )
+            )
+
+            if answer is None:
+                continue
 
             distractors = (
                 fact.get(
@@ -646,36 +1056,6 @@ STATEMENTS:
                     [],
                 )
             )
-
-            if (
-                statement_id
-                not in statement_lookup
-            ):
-                continue
-
-            if (
-                statement_id
-                in seen_statements
-            ):
-                continue
-
-            statement_data = (
-                statement_lookup[
-                    statement_id
-                ]
-            )
-
-            statement = (
-                statement_data[
-                    "text"
-                ]
-            )
-
-            if not self._answer_is_valid(
-                answer,
-                statement,
-            ):
-                continue
 
             question = (
                 self._build_question(
@@ -690,7 +1070,9 @@ STATEMENTS:
             option_result = (
                 self._build_options(
                     answer=answer,
-                    distractors=distractors,
+                    distractors=(
+                        distractors
+                    ),
                     question_number=(
                         len(
                             valid_questions
@@ -702,15 +1084,13 @@ STATEMENTS:
             if option_result is None:
                 continue
 
-            seen_statements.add(
-                statement_id
+            used_candidates.add(
+                candidate_id
             )
 
             valid_questions.append(
                 {
-                    "question": (
-                        question
-                    ),
+                    "question": question,
                     "options": (
                         option_result[
                             "options"
@@ -723,12 +1103,12 @@ STATEMENTS:
                     ),
                     "explanation": (
                         "The correct answer "
-                        "completes the exact "
+                        "completes an exact "
                         "statement from the "
                         "course material."
                     ),
                     "source": (
-                        statement_data[
+                        candidate[
                             "source"
                         ]
                     ),
@@ -738,9 +1118,26 @@ STATEMENTS:
                 }
             )
 
-        # -----------------------------
-        # Step 6: Format QCM
-        # -----------------------------
+        if not valid_questions:
+            return {
+                "success": False,
+                "course_id": (
+                    selected_course_id
+                ),
+                "questions": [],
+                "formatted_qcm": None,
+                "sources": sources,
+                "error": (
+                    "The local model did not "
+                    "return any facts that passed "
+                    "Nova's grounding checks"
+                ),
+            }
+
+        # --------------------------------
+        # Step 7:
+        # Format questions
+        # --------------------------------
 
         formatted_lines = []
 
@@ -748,9 +1145,11 @@ STATEMENTS:
             valid_questions,
             start=1,
         ):
-            options = item[
-                "options"
-            ]
+            options = (
+                item[
+                    "options"
+                ]
+            )
 
             formatted_lines.append(
                 (
@@ -777,14 +1176,14 @@ STATEMENTS:
 
             formatted_lines.append(
                 (
-                    f"Answer: "
+                    "Answer: "
                     f"{item['correct_answer']}"
                 )
             )
 
             formatted_lines.append(
                 (
-                    f"Explanation: "
+                    "Explanation: "
                     f"{item['explanation']} "
                     f"[{item['source']}]"
                 )
@@ -794,42 +1193,26 @@ STATEMENTS:
                 ""
             )
 
-        if not valid_questions:
-            return {
-                "success": False,
-                "course_id": (
-                    selected_course_id
-                ),
-                "questions": [],
-                "formatted_qcm": None,
-                "sources": sources,
-                "error": (
-                    "Could not generate any "
-                    "fully grounded QCM questions"
-                ),
-            }
-
         formatted_qcm = "\n".join(
             formatted_lines
         )
 
-        if (
+        success = (
             len(valid_questions)
-            < question_count
-        ):
-            success = False
+            == question_count
+        )
 
-            error_message = (
+        if success:
+            error = None
+
+        else:
+            error = (
                 f"Generated "
                 f"{len(valid_questions)} "
                 f"fully grounded questions "
                 f"out of "
                 f"{question_count} requested"
             )
-
-        else:
-            success = True
-            error_message = None
 
         return {
             "success": success,
@@ -843,5 +1226,5 @@ STATEMENTS:
                 formatted_qcm
             ),
             "sources": sources,
-            "error": error_message,
+            "error": error,
         }
