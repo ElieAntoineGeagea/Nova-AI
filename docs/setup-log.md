@@ -1912,3 +1912,214 @@ Results:
 - improved coverage across different Web Programming topics and documents
 
 This completes production validation of all five Nova V1 workflows.
+
+---
+
+## 2026-09-30
+
+### Nova AI V1 Completion
+
+Completed the first production-ready Nova AI V1 milestone.
+
+Nova V1 now includes:
+
+- multi-course configuration
+- private university data organization
+- PDF text extraction
+- image-only PDF processing through local vision
+- local embeddings
+- persistent SQLite knowledge storage
+- duplicate-ingestion protection
+- course-aware semantic retrieval
+- explicit lecture, assignment, and syllabus targeting
+- deterministic intent routing
+- deterministic course routing
+- Nova Orchestrator
+- Course Q&A workflow
+- Homework Agent
+- Summary Agent
+- QCM Agent
+- Mock Exam Agent
+- grounded source citations
+- Streamlit user interface
+
+### Production Knowledge Base
+
+The first fully indexed production course is:
+
+`Web Programming`
+
+Indexed material:
+
+- 6 lectures
+- 2 assignments
+- 1 syllabus
+- 9 total documents
+- 115 PDF pages
+- 111 stored chunks
+
+The production knowledge base is stored locally in:
+
+`data/processed/nova.db`
+
+Private academic material and the database remain excluded from GitHub.
+
+### Production Workflow Validation
+
+All five core Nova workflows were tested successfully through the Streamlit interface.
+
+#### Course Q&A
+
+Test:
+
+`What is Flexbox according to Lecture 4 in Web Programming?`
+
+Validated:
+
+- correct intent routing
+- correct course detection
+- Lecture 4 isolation
+- targeted semantic retrieval
+- grounded response
+- source citations
+
+#### Homework Agent
+
+Test:
+
+`Help me solve Assignment 2 in Web Programming.`
+
+Validated:
+
+- Assignment 2 isolation
+- complete assignment retrieval
+- technical requirements preserved
+- submission requirements preserved
+- unrelated course material excluded
+
+#### Summary Agent
+
+Test:
+
+`Summarize Lecture 4 in Web Programming.`
+
+Validated:
+
+- full requested document coverage
+- one-pass local summarization
+- grounded study points
+- duplicate filtering
+- unsupported claim rejection
+- source citations
+
+#### QCM Agent
+
+Test:
+
+`Make me 5 QCM questions about Lecture 4 in Web Programming.`
+
+Validated:
+
+- Lecture 4 targeting
+- representative source selection
+- 5 grounded QCM questions
+- exact-answer verification
+- unsupported question rejection
+- source citations
+
+#### Mock Exam Agent
+
+Test:
+
+`Create a mock exam for Web Programming.`
+
+Validated:
+
+- 5 Multiple Choice questions
+- 4 Short Answer questions
+- 3 Applied questions
+- 12 total questions
+- consistent source registry
+- improved document diversity
+- grounded model answers
+- only cited chunks displayed in the source panel
+
+### Performance Improvements
+
+Nova V1 was optimized for local CPU inference.
+
+Implemented optimizations include:
+
+- deterministic intent routing before LLM fallback
+- deterministic explicit-course detection
+- targeted retrieval inside explicit documents
+- one-pass summarization
+- reduced QCM model context
+- duplicate-ingestion protection
+- smaller source panels
+- Streamlit backend resource caching
+
+### Documentation Cleanup
+
+Updated project documentation to match the actual V1 implementation.
+
+Updated:
+
+- `README.md`
+- `docs/roadmap.md`
+- `docs/architecture.md`
+- `docs/decisions.md`
+
+Documentation now reflects:
+
+- SQLite instead of PostgreSQL for V1
+- local Ollama inference
+- the permanent `nova.db`
+- all five completed workflows
+- Mock Exam as a V1 capability
+- deterministic routing
+- current production ingestion architecture
+- actual V1 status
+
+### Development Entry Point Cleanup
+
+Updated:
+
+`src/main.py`
+
+The previous hard-coded Flexbox production test was removed.
+
+`python src/main.py`
+
+now acts as a simple backend health check showing:
+
+- production database path
+- indexed chunk count
+- active courses
+- successful backend loading
+- Streamlit launch command
+
+The actual Nova application remains:
+
+`src/app.py`
+
+Launch command:
+
+`streamlit run src/app.py`
+
+### Final V1 Validation Checks
+
+Completed:
+
+- backend health check
+- production database check
+- active-course configuration check
+- `git diff --check`
+- full Python syntax compilation with `compileall`
+- Python dependency consistency check with `pip check`
+
+No blocking issues were found.
+
+### V1 Status
+
+**Nova AI V1 complete.**

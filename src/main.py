@@ -1,15 +1,34 @@
 from nova.app_config import NOVA_DATABASE_PATH
-from nova.orchestrator import NovaOrchestrator
+from nova.course_manager import CourseManager
 from nova.vector_store import VectorStore
 
 
 def main():
-    print("Nova AI - Production Lecture Test")
+    print("Nova AI")
     print("=" * 60)
+
+    # --------------------------------
+    # Load production database
+    # --------------------------------
 
     vector_store = VectorStore(
         NOVA_DATABASE_PATH
     )
+
+    # --------------------------------
+    # Load configured courses
+    # --------------------------------
+
+    course_manager = CourseManager()
+
+    active_courses = (
+        course_manager
+        .get_active_courses()
+    )
+
+    # --------------------------------
+    # System information
+    # --------------------------------
 
     print(
         f"Database: "
@@ -17,104 +36,47 @@ def main():
     )
 
     print(
-        f"Total chunks: "
+        f"Indexed chunks: "
         f"{vector_store.count_chunks()}"
     )
 
     print()
 
-    orchestrator = NovaOrchestrator(
-        vector_store
-    )
+    print("Active courses:")
 
-    query = (
-        "What is Flexbox according to "
-        "Lecture 4 in Web Programming?"
-    )
+    if not active_courses:
+        print(
+            "- No active courses configured"
+        )
 
-    result = orchestrator.handle(
-        query=query
-    )
+    else:
+        for course in active_courses:
+            print(
+                f"- {course['name']} "
+                f"({course['short_name']})"
+            )
+
+    print()
+
+    # --------------------------------
+    # Application instructions
+    # --------------------------------
 
     print(
-        f"Question: "
-        f"{query}"
+        "Nova backend loaded successfully."
     )
 
     print()
 
     print(
-        f"Success: "
-        f"{result['success']}"
-    )
-
-    print(
-        f"Intent: "
-        f"{result['intent']}"
-    )
-
-    print(
-        f"Error: "
-        f"{result['error']}"
+        "To launch the Nova interface, run:"
     )
 
     print()
 
-    intent_details = result.get(
-        "intent_details"
+    print(
+        "streamlit run src/app.py"
     )
-
-    if intent_details:
-        print("Intent Routing:")
-
-        print(
-            f"Confidence: "
-            f"{intent_details['confidence']}"
-        )
-
-        print(
-            f"Reason: "
-            f"{intent_details['reason']}"
-        )
-
-        print()
-
-    agent_result = result.get(
-        "result"
-    )
-
-    if agent_result:
-        print(
-            f"Course: "
-            f"{agent_result.get('course_id')}"
-        )
-
-        print()
-
-        if agent_result.get(
-            "answer"
-        ):
-            print("Answer:")
-
-            print(
-                agent_result["answer"]
-            )
-
-            print()
-
-        print("Sources:")
-        print("-" * 60)
-
-        for source in agent_result.get(
-            "sources",
-            [],
-        ):
-            print(
-                f"{source['source']} | "
-                f"{source['document_id']} | "
-                f"Page {source['page_number']} | "
-                f"{source['chunk_id']}"
-            )
 
 
 if __name__ == "__main__":

@@ -1,35 +1,42 @@
 # Nova AI Roadmap
 
-This roadmap defines the planned development phases of Nova AI.
+This roadmap defines the development phases of Nova AI.
 
-The goal is to build Nova incrementally, keeping every version useful and testable before adding more complexity.
+Nova is developed incrementally. Each version should be stable and genuinely useful before major new capabilities are added.
+
+Reliability, grounding, maintainability, privacy, and performance take priority over feature count.
 
 ---
 
-## Phase 0 — Project Foundation
+# Phase 0 — Project Foundation
 
-### Goal
+## Goal
 
-Prepare the project before writing application code.
+Prepare the project architecture, repository, data organization, security rules, and development workflow.
 
-### Tasks
+## Completed
 
-- Create GitHub repository
-- Create local project structure
-- Configure `.gitignore`
-- Create `.env.example`
-- Define security rules
-- Define architecture
-- Define source priority policy
-- Create setup log
-- Create decision log
-- Prepare development roadmap
-- Connect relevant ChatGPT plugins
-- Organize university sources
+- GitHub repository created
+- local project structure created
+- `.gitignore` configured
+- `.env.example` prepared
+- security rules defined
+- architecture documented
+- source priority policy created
+- setup log created
+- decision log created
+- development roadmap created
+- course configuration created
+- document metadata structure created
+- private academic data separated from Git
+- Python virtual environment configured
+- Ollama local runtime configured
+- local vision model installed
+- local embedding model installed
 
-### Status
+## Status
 
-In progress.
+**Complete**
 
 ---
 
@@ -37,267 +44,765 @@ In progress.
 
 ## Goal
 
-Build a working local university AI assistant using manually uploaded course documents.
+Build a functional local university AI assistant capable of understanding indexed course material and supporting the student's main academic workflows.
 
-## Features
+## Current Status
 
-### Course Management
+**Core V1 complete and production validated.**
 
-Nova should support multiple university courses.
-
-Each course should have information such as:
-
-- course name
-- semester
-- professor
-- course code
-- documents
-- assignments
-- metadata
-
-### Manual Document Upload
-
-Supported university documents may include:
-
-- PDFs
-- PowerPoints
-- notes
-- assignment instructions
-- previous exams
-
-### Document Processing
-
-Nova should:
-
-1. receive a document
-2. identify its course
-3. extract its content
-4. divide the content into useful chunks
-5. attach metadata
-6. generate embeddings
-7. store the information
-
-### Course-Aware RAG
-
-Nova should retrieve relevant information from the correct course before answering.
-
-### Nova Orchestrator
-
-The first orchestrator should determine:
-
-- task type
-- course
-- relevant documents
-- required specialist agent
-
-### Initial Agents
-
-V1 should include:
-
-- Homework Agent
-- Revision Agent
-- QCM Agent
-
-### Basic Interface
-
-Initial interface may use Streamlit.
-
-### V1 Success Criteria
-
-Nova V1 should be able to:
-
-- accept course files
-- organize them by course
-- answer questions using course material
-- generate revision sheets
-- generate QCMs
-- explain homework
-- avoid mixing unrelated courses
+Final documentation and cleanup are in progress.
 
 ---
 
-# Nova V2 — Advanced Academic Agents
+## V1.1 — Course Management
+
+Nova supports multiple configured university courses.
+
+Current configured courses include:
+
+- Data Structures and Algorithms
+- Web Programming
+- Analyse de projet
+- NoSQL
+- Architecture des ordinateurs
+- AI
+- Innovation Thinking
+- Ethique et entreprise
+- Natural Language Processing
+
+Course configuration is stored centrally so agents can share the same course identifiers.
+
+### Status
+
+**Complete**
+
+---
+
+## V1.2 — Document Organization
+
+Nova uses a structured private data hierarchy for university material.
+
+Course folders may contain:
+
+```text
+lectures/
+assignments/
+labs/
+projects/
+past-exams/
+professor-material/
+personal-notes/
+```
+
+Private academic files remain outside Git.
+
+### Status
+
+**Complete**
+
+---
+
+## V1.3 — Document Processing
+
+Nova can process university PDF documents.
+
+Two processing paths are supported.
+
+### Text PDFs
+
+```text
+PDF
+↓
+Text extraction
+↓
+Chunking
+↓
+Embeddings
+↓
+Persistent database
+```
+
+### Image-Only PDFs
+
+```text
+PDF
+↓
+Page rendering
+↓
+Local vision model
+↓
+Structured text extraction
+↓
+Chunking
+↓
+Embeddings
+↓
+Persistent database
+```
+
+The current vision model is:
+
+```text
+qwen2.5vl:3b
+```
+
+### Status
+
+**Complete**
+
+---
+
+## V1.4 — Local Embeddings
+
+Nova generates embeddings locally using Ollama.
+
+Current embedding model:
+
+```text
+embeddinggemma
+```
+
+Current embedding dimension:
+
+```text
+768
+```
+
+### Status
+
+**Complete**
+
+---
+
+## V1.5 — Persistent Knowledge Base
+
+Nova uses a permanent local database:
+
+```text
+data/processed/nova.db
+```
+
+The database stores indexed chunks and their embeddings.
+
+Nova currently supports:
+
+- persistent storage
+- course filtering
+- document filtering
+- chunk retrieval
+- duplicate-document detection
+- duplicate-ingestion prevention
+
+### Status
+
+**Complete**
+
+---
+
+## V1.6 — Production Ingestion Pipeline
+
+Nova includes a production ingestion pipeline.
+
+Current flow:
+
+```text
+Discover document
+↓
+Generate stable document identity
+↓
+Check whether already indexed
+↓
+Process document
+↓
+Extract text or run vision
+↓
+Create chunks
+↓
+Generate embeddings
+↓
+Store in nova.db
+```
+
+Vision ingestion reports page-level progress.
+
+### Status
+
+**Complete**
+
+---
+
+## V1.7 — First Production Course
+
+The first course fully indexed in Nova is:
+
+```text
+Web Programming
+```
+
+Indexed material:
+
+- 6 lecture PDFs
+- 2 assignment PDFs
+- 1 syllabus PDF
+
+Total:
+
+```text
+9 documents
+115 PDF pages
+111 indexed chunks
+```
+
+### Status
+
+**Complete**
+
+---
+
+# V1 Core AI Architecture
+
+## Nova Orchestrator
+
+Nova has one central Orchestrator.
+
+Supported intents:
+
+```text
+course_qa
+homework
+summary
+qcm
+mock_exam
+```
+
+The Orchestrator determines the correct workflow for each request.
+
+Fast deterministic Python routing is used before falling back to an LLM.
+
+### Status
+
+**Complete**
+
+---
+
+## Course Router
+
+Nova can identify courses using:
+
+- explicit course names
+- course short names
+- local LLM fallback when necessary
+
+Explicit course references are handled without an unnecessary LLM call.
+
+### Status
+
+**Complete**
+
+---
+
+# V1 Academic Workflows
+
+## 1. Course Q&A
+
+Nova can answer grounded questions using indexed course material.
+
+Features:
+
+- course-aware retrieval
+- explicit lecture targeting
+- explicit assignment targeting
+- syllabus targeting
+- semantic retrieval
+- source-grounded answers
+- source citations
+- restricted document retrieval when explicitly requested
+
+For explicit document questions, Nova ranks chunks inside the requested document instead of sending the entire document to the answer model.
+
+### Production Validation
+
+Validated with:
+
+```text
+What is Flexbox according to Lecture 4 in Web Programming?
+```
+
+### Status
+
+**Complete**
+
+---
+
+## 2. Homework Agent
+
+Nova can analyze assignments and help the student understand what must be completed.
+
+Features:
+
+- assignment detection
+- explicit assignment isolation
+- complete short-assignment retrieval
+- technical requirement preservation
+- submission requirement preservation
+- evidence verification
+- distinction between requirements and suggested workflow
+
+Validated requirements include:
+
+- CSS Grid
+- Flexbox
+- mobile-first design
+- media query
+- design system
+- responsive width requirements
+- GitHub repository submission
+- ZIP project folder
+- mobile screenshot
+- desktop screenshot
+
+### Production Validation
+
+Validated with:
+
+```text
+Help me solve Assignment 2 in Web Programming.
+```
+
+### Status
+
+**Complete**
+
+---
+
+## 3. Summary Agent
+
+Nova can generate grounded study summaries from explicitly requested documents.
+
+Features:
+
+- complete document loading
+- one-pass local summarization
+- source verification
+- duplicate filtering
+- unsupported-claim rejection
+- grounded study points
+- source citations
+
+The one-pass architecture was selected to provide a practical balance between:
+
+- completeness
+- grounding
+- local CPU performance
+
+### Production Validation
+
+Validated with:
+
+```text
+Summarize Lecture 4 in Web Programming.
+```
+
+### Status
+
+**Complete**
+
+---
+
+## 4. QCM Agent
+
+Nova can generate grounded multiple-choice questions.
+
+Features:
+
+- explicit document targeting
+- representative chunk selection
+- Python candidate extraction
+- small local LLM prompt
+- exact answer resolution
+- deterministic answer verification
+- unsupported-question rejection
+- source citations
+
+The current V1 question style prioritizes grounding over creative wording.
+
+### Production Validation
+
+Validated with:
+
+```text
+Make me 5 QCM questions about Lecture 4 in Web Programming.
+```
+
+### Status
+
+**Complete**
+
+---
+
+## 5. Mock Exam Agent
+
+Nova can generate a grounded 12-question mock exam.
+
+Current structure:
+
+```text
+Section A
+5 Multiple Choice questions
+
+Section B
+4 Short Answer questions
+
+Section C
+3 Applied questions
+```
+
+Features:
+
+- grounded QCM section
+- grounded Short Answer section
+- grounded Applied section
+- evidence reuse prevention
+- document diversity
+- unified source registry
+- consistent citations
+- only actually cited chunks displayed in the source panel
+
+### Production Validation
+
+Validated with:
+
+```text
+Create a mock exam for Web Programming.
+```
+
+### Status
+
+**Complete**
+
+---
+
+# V1 Streamlit Interface
+
+Nova V1 includes a working Streamlit application.
+
+Entry point:
+
+```text
+src/app.py
+```
+
+Launch command:
+
+```powershell
+streamlit run src/app.py
+```
+
+Current interface features:
+
+- chat interface
+- conversation history
+- automatic course detection
+- manual course selection
+- indexed chunk count
+- production database information
+- source viewer
+- conversation reset
+
+### Status
+
+**Complete**
+
+---
+
+# V1 Performance Optimization
+
+Several optimizations were introduced during production testing.
+
+## Fast Intent Routing
+
+Most obvious requests are classified with Python instead of the local LLM.
+
+## Fast Course Detection
+
+Explicit course names and short names are detected deterministically.
+
+## Targeted Semantic Retrieval
+
+Questions referencing a specific document retrieve only the best chunks from that document.
+
+## One-Pass Summarization
+
+The Summary Agent uses one main LLM generation pass instead of multiple expensive passes.
+
+## Reduced QCM Context
+
+Python reduces QCM source material before invoking the local model.
+
+## Reduced Source Panels
+
+Agents display only relevant or actually cited source chunks where possible.
+
+### Status
+
+**Complete**
+
+---
+
+# V1 Production Validation
+
+All five core academic workflows have been tested through the production Streamlit interface.
+
+```text
+Course Q&A   ✅
+Homework     ✅
+Summary      ✅
+QCM          ✅
+Mock Exam    ✅
+```
+
+The production database contains:
+
+```text
+111 indexed Web Programming chunks
+```
+
+### Status
+
+**Complete**
+
+---
+
+# V1 Final Cleanup
+
+Current cleanup tasks:
+
+- update README
+- update roadmap
+- update architecture documentation
+- remove outdated development descriptions
+- review development entry points
+- verify requirements
+- verify repository structure
+- perform final V1 code review
+- record final V1 milestone
+
+### Status
+
+**In progress**
+
+---
+
+# Nova V2 — Advanced Academic Assistant
 
 ## Goal
 
-Expand Nova beyond basic question answering.
+Expand Nova beyond the first five core academic workflows.
 
-## Features
+Potential V2 capabilities include:
 
-### Coding Agent
+---
 
-Support:
+## Coding Agent
+
+Support areas such as:
 
 - C++
 - Python
-- Web Programming
+- HTML
+- CSS
+- JavaScript
 - SQL
 - NoSQL
 - algorithms
 - debugging
 - Git
+- code explanation
 
-### Project Agent
+Possible capabilities:
 
-Track:
-
-- project requirements
-- tasks
-- progress
-- decisions
-- files
-- deadlines
-
-### Mock Exam Agent
-
-Generate realistic exams from course material.
-
-### Verification Agent
-
-Check important outputs for:
-
-- correctness
-- missing requirements
-- citation problems
-- calculation errors
-- code issues
-
-### Academic Memory
-
-Track useful learning information such as:
-
-- weak topics
-- strong topics
-- quiz performance
-- completed material
-- common mistakes
+```text
+Explain code
+Debug code
+Review assignments
+Generate practice problems
+Check complexity
+Help with Git workflows
+```
 
 ---
 
-# Nova V3 — Microsoft / Email Integration
+## Project Agent
+
+Track academic projects including:
+
+- project requirements
+- milestones
+- tasks
+- decisions
+- deliverables
+- professor instructions
+- progress
+
+---
+
+## Verification Agent
+
+Provide an additional validation layer for important academic outputs.
+
+Potential checks:
+
+- missing requirements
+- unsupported claims
+- assignment compliance
+- citation problems
+- calculation errors
+- incomplete answers
+- code issues
+
+---
+
+## Academic Memory
+
+Potential capabilities:
+
+- track completed topics
+- track quiz performance
+- identify weak topics
+- identify strong topics
+- remember common mistakes
+- track revision progress
+
+---
+
+## QCM Improvements
+
+Potential upgrades:
+
+- more natural question wording
+- conceptual MCQs
+- scenario questions
+- difficulty levels
+- topic-specific QCM generation
+- automatic answer hiding
+- quiz scoring
+- performance tracking
+
+---
+
+## Mock Exam Improvements
+
+Potential upgrades:
+
+- configurable number of questions
+- configurable question types
+- difficulty selection
+- timed exam mode
+- hidden answer key
+- separate correction mode
+- professor-specific exam styles
+- automatic grading
+
+---
+
+## User Interface Improvements
+
+Potential improvements:
+
+- better formatting
+- dedicated course dashboard
+- agent selection controls
+- separate quiz mode
+- separate exam mode
+- source navigation
+- status indicators
+- processing progress
+- richer error messages
+
+---
+
+# Nova V3 — University Integrations
 
 ## Goal
 
-Reduce manual input by connecting Nova to university communication systems.
+Reduce manual university information management by connecting Nova to supported university services.
 
-## Integrations
+Potential integrations include:
 
 ### Microsoft Teams
 
-Potential capabilities:
+Possible capabilities:
 
-- read course channels
+- retrieve course channels
 - retrieve announcements
 - retrieve messages
-- retrieve shared files
-- identify relevant course information
+- retrieve shared university files
 
 ### University Email
 
-Potential capabilities:
+Possible capabilities:
 
-- classify university emails
+- classify university email
 - identify course
-- extract deadlines
-- detect exams
 - detect assignments
+- detect deadlines
+- detect exams
 - detect professor instructions
 
-### Email Classification
+### Calendar
 
-Example:
+Possible capabilities:
 
-Incoming Email
+- assignment deadlines
+- exam dates
+- university events
+- study schedules
 
-↓
-
-University related?
-
-↓
-
-Course
-
-↓
-
-Type:
-
-- assignment
-- deadline
-- exam
-- project
-- administrative
-- announcement
+External actions should follow the principle of least privilege and require appropriate user authorization.
 
 ---
 
-# Nova V4 — Moodle and University Automation
+# Nova V4 — Moodle and Academic Automation
 
 ## Goal
 
-Automatically synchronize academic information.
+Synchronize university information automatically when supported by official APIs.
 
-## Moodle
+Preferred Moodle integration:
 
-Preferred integration:
-
-Moodle Web Services / official API.
+```text
+Moodle Web Services / official Moodle API
+```
 
 Potential capabilities:
 
-- courses
-- documents
-- assignments
-- deadlines
-- announcements
-- grades
-- resources
-
-### Automatic Ingestion
+- retrieve courses
+- retrieve documents
+- retrieve assignments
+- retrieve deadlines
+- retrieve announcements
+- retrieve resources
+- retrieve grades where permitted
 
 Example:
 
-New Moodle file
-
+```text
+New Moodle File
 ↓
-
-Download
-
+Retrieve
 ↓
-
-Identify course
-
+Identify Course
 ↓
-
-Extract content
-
+Process
 ↓
-
 Chunk
-
 ↓
-
-Add metadata
-
+Embed
 ↓
-
-Generate embeddings
-
-↓
-
 Store
-
 ↓
-
-Update knowledge base
-
-### Calendar Integration
-
-Nova should understand:
-
-- exam dates
-- assignment deadlines
-- university events
-- study schedules
+Update Nova Knowledge Base
+```
 
 ---
 
@@ -305,114 +810,124 @@ Nova should understand:
 
 ## Goal
 
-Transform Nova from an assistant into an adaptive academic operating system.
+Transform Nova from a course assistant into an adaptive academic operating system.
 
-## Features
-
-### Study Planner
-
-Create study schedules based on:
-
-- upcoming exams
-- deadlines
-- available time
-- weak topics
-- previous quiz performance
-
-### Adaptive QCM
-
-Generate more questions from weak topics.
-
-Example:
-
-CSS Grid — 92%
-
-Flexbox — 85%
-
-Git — 68%
-
-CSS Specificity — 52%
-
-Nova should automatically emphasize weaker topics.
-
-### Event-Driven Workflows
-
-Examples:
-
-New assignment detected
-
-↓
-
-Analyze requirements
-
-↓
-
-Create project tasks
-
-↓
-
-Update planner
-
-Another example:
-
-Exam announced
-
-↓
-
-Build revision schedule
-
-↓
-
-Generate daily practice
-
-↓
-
-Track performance
-
-↓
-
-Adapt future practice
-
-### Dashboard
-
-Potential dashboard sections:
-
-- Today's tasks
-- Upcoming deadlines
-- Upcoming exams
-- Course progress
-- Weak topics
-- Recent university updates
-- Moodle sync status
-- Teams sync status
-- Email sync status
+Potential capabilities include:
 
 ---
 
-# Future Possibilities
+## Study Planner
 
-Possible features after V5:
+Create study schedules based on:
+
+- exams
+- deadlines
+- available time
+- course difficulty
+- weak topics
+- previous quiz performance
+
+---
+
+## Adaptive Practice
+
+Example:
+
+```text
+CSS Grid        92%
+Flexbox         85%
+Git             68%
+CSS Specificity 52%
+```
+
+Nova could generate more practice for weaker topics.
+
+---
+
+## Event-Driven Academic Workflows
+
+Example:
+
+```text
+New assignment detected
+↓
+Analyze requirements
+↓
+Create tasks
+↓
+Track progress
+↓
+Prepare submission checklist
+```
+
+Another example:
+
+```text
+Exam announced
+↓
+Build revision plan
+↓
+Generate practice
+↓
+Track performance
+↓
+Adapt later practice
+```
+
+---
+
+## Dashboard
+
+Potential dashboard sections:
+
+- today's tasks
+- upcoming deadlines
+- upcoming exams
+- course progress
+- weak topics
+- recent university updates
+- revision progress
+- quiz performance
+
+---
+
+# Longer-Term Possibilities
+
+Possible future capabilities include:
 
 - mobile application
 - voice assistant
 - notifications
-- automatic lecture summaries
-- professor-specific exam models
-- grade analytics
-- semester performance analysis
-- advanced research workflows
-- collaborative project support
-- automatic flashcards
+- flashcards
 - spaced repetition
-- local/offline document processing
-- multiple LLM providers
+- advanced research workflows
+- professor-specific exam models
+- semester analytics
+- grade analytics
+- multiple local models
+- optional cloud models
+- improved offline operation
+- collaborative project support
 
-These features should only be added when there is a clear benefit.
+These features should only be added when they provide a clear benefit.
 
 ---
 
-# Development Rule
+# Development Rules
 
-Do not move to a more advanced Nova version until the previous version is stable enough to be genuinely useful.
+Nova development follows these principles:
 
-Reliability and organization are more important than adding as many features as possible.
+1. Do not add major complexity before the existing version is stable.
+2. Ground academic answers in actual university material.
+3. Keep different courses isolated correctly.
+4. Prefer professor and official course material for course-specific questions.
+5. Use deterministic verification whenever practical.
+6. Reject unsupported information rather than presenting it as fact.
+7. Avoid unnecessary LLM calls.
+8. Keep local CPU workloads reasonable.
+9. Keep agents modular.
+10. Maintain one shared university knowledge base.
+11. Keep private academic data outside Git.
+12. Record major architecture decisions.
+13. Validate important workflows through the real application.
+14. Prioritize reliability and usefulness over feature count.

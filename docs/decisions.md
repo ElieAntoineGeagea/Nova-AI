@@ -257,3 +257,135 @@ V5:
 ### Status
 
 Accepted.
+---
+
+## Decision 009 — Use SQLite for Nova V1
+
+### Decision
+
+Nova V1 will use a local SQLite database for persistent course chunks and embeddings.
+
+The production database is:
+
+`data/processed/nova.db`
+
+PostgreSQL and pgvector are deferred until a future version demonstrates a clear need for them.
+
+### Why
+
+The V1 system is currently:
+
+- local
+- single-user
+- relatively small
+- running on one computer
+- using Python-based cosine similarity for semantic retrieval
+
+SQLite provides:
+
+- simple local persistence
+- no database server setup
+- easy development and debugging
+- sufficient performance for the current knowledge base
+- simpler privacy and deployment for V1
+
+The previous PostgreSQL + pgvector plan introduced infrastructure that Nova did not yet need.
+
+### Supersedes
+
+For Nova V1, this supersedes the implementation choice described in Decision 004.
+
+PostgreSQL + pgvector remain possible future options if Nova's scale or requirements justify them.
+
+### Status
+
+Accepted.
+
+---
+
+## Decision 010 — Prefer Deterministic Routing Before LLM Routing
+
+### Decision
+
+Nova will use deterministic Python logic for obvious intent and course routing before invoking a language model.
+
+The LLM remains available as a fallback for ambiguous requests.
+
+### Why
+
+The original routing design invoked the local model too frequently.
+
+On the current local hardware this caused unnecessary latency.
+
+Deterministic routing is:
+
+- faster
+- predictable
+- inexpensive
+- easier to test
+- sufficient for explicit requests such as QCMs, summaries, homework, mock exams, and named courses
+
+### Status
+
+Accepted.
+
+---
+
+## Decision 011 — Use Local Ollama Models for Core V1 AI
+
+### Decision
+
+Nova V1 will use Ollama-based local inference for its core academic workflows.
+
+Current models include:
+
+- `qwen2.5vl:3b` for language and vision tasks
+- `embeddinggemma` for embeddings
+
+Cloud model providers may be added later as optional alternatives.
+
+### Why
+
+Local inference provides:
+
+- privacy for university material
+- no mandatory cloud API cost
+- offline-capable core processing
+- direct control over document processing
+- a simpler V1 dependency on external services
+
+Local CPU performance is a constraint, so Nova minimizes unnecessary model calls.
+
+### Status
+
+Accepted.
+
+---
+
+## Decision 012 — Include Mock Exam Generation in V1
+
+### Decision
+
+The Mock Exam Agent is part of the completed Nova V1 rather than being postponed to V2.
+
+The validated V1 exam format contains:
+
+- 5 Multiple Choice questions
+- 4 Short Answer questions
+- 3 Applied questions
+
+### Why
+
+The required infrastructure already existed through:
+
+- the QCM Agent
+- indexed course material
+- deterministic source selection
+- grounding verification
+- the Nova Orchestrator
+
+The Mock Exam workflow was implemented and production-tested successfully without requiring the broader V2 architecture.
+
+### Status
+
+Accepted.
